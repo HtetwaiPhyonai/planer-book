@@ -1,0 +1,6 @@
+{
+  "name": "Mochi Bunny Planner",
+  "description": "A cute illustrated daily planner book with recent pages, habit tracking, cloud sync, and a physics-driven liquid cursor.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,541 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-paper: #FFFFFF;
+  --color-canvas: #FAF5F7;
+  --color-linen: #F2EAEF;
+  --color-hairline: #E5DAE2;
+  --color-ink: #2D2430;
+  --color-ink-muted: #6C5E70;
+  --color-berry: #C94C74;
+  --color-berry-dark: #A9395E;
+  --color-berry-soft: #FAEBF0;
+  --color-sage: #3E7B61;
+  --color-sage-soft: #EBF3EF;
+  --color-honey: #B36A22;
+  --color-honey-soft: #FBF1E6;
+  --color-sky: #466AA8;
+  --color-sky-soft: #EDF2FA;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background-color: var(--color-canvas);
+    scroll-behavior: smooth;
+  }
+
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    outline-color: var(--color-berry);
+  }
+}
+
+/* Custom dot-grid & gentle ruled stationery surfaces */
+.paper-dotgrid {
+  background-color: #ffffff;
+  background-image: radial-gradient(rgba(165, 134, 152, 0.28) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.paper-ruled {
+  background-color: #ffffff;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 31px,
+    rgba(218, 204, 214, 0.55) 31px,
+    rgba(218, 204, 214, 0.55) 32px
+  );
+  background-position: 0 4px;
+}
+
+.book-gutter {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(130, 102, 120, 0.06) 36%,
+    rgba(88, 63, 79, 0.14) 50%,
+    rgba(130, 102, 120, 0.06) 64%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+.book-shadow {
+  box-shadow:
+    0 24px 60px -22px rgba(74, 46, 62, 0.18),
+    0 8px 20px -10px rgba(74, 46, 62, 0.1),
+    0 0 0 1px rgba(218, 204, 214, 0.9);
+}
+
+.book-shadow-reader {
+  box-shadow:
+    -6px 0 0 -1px #f8f2f5,
+    -7px 0 0 0 rgba(216, 200, 211, 0.85),
+    6px 0 0 -1px #f8f2f5,
+    7px 0 0 0 rgba(216, 200, 211, 0.85),
+    0 28px 66px -22px rgba(64, 38, 54, 0.22),
+    0 10px 24px -12px rgba(64, 38, 54, 0.12),
+    0 0 0 1px rgba(212, 196, 208, 0.92);
+}
+
+.book-gutter-reader {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(116, 86, 106, 0.05) 26%,
+    rgba(92, 62, 82, 0.14) 44%,
+    rgba(66, 42, 58, 0.24) 50%,
+    rgba(92, 62, 82, 0.14) 56%,
+    rgba(116, 86, 106, 0.05) 74%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+/* Hide OS cursor only when custom liquid cursor is active on fine-pointer desktops */
+@media (hover: hover) and (pointer: fine) {
+  [data-liquid-active="true"],
+  [data-liquid-active="true"] * {
+    cursor: none !important;
+  }
+
+  [data-liquid-active="true"] input[type="text"],
+  [data-liquid-active="true"] input[type="search"],
+  [data-liquid-active="true"] input[type="date"],
+  [data-liquid-active="true"] textarea {
+    cursor: text !important;
+  }
+
+  [data-liquid-active="true"] [data-book-hand="grab"],
+  [data-liquid-active="true"] [data-book-hand="grab"] * {
+    cursor: grab !important;
+  }
+
+  [data-liquid-active="true"] [data-book-hand="grabbing"],
+  [data-liquid-active="true"] [data-book-hand="grabbing"] * {
+    cursor: grabbing !important;
+  }
+}
+
+.book-shadow-3d {
+  box-shadow:
+    inset 0 0 0 1px rgba(212, 196, 208, 0.85),
+    0 10px 26px -14px rgba(56, 32, 46, 0.22);
+}
+
+.diary-cloth-texture {
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.05) 0px,
+      rgba(255, 255, 255, 0.05) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(45, 24, 38, 0.04) 0px,
+      rgba(45, 24, 38, 0.04) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+}
+
+.diary-desk-mat {
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(255, 255, 255, 0.45) 0%, rgba(236, 224, 232, 0.48) 100%),
+    repeating-linear-gradient(
+      45deg,
+      rgba(160, 134, 150, 0.025) 0px,
+      rgba(160, 134, 150, 0.025) 2px,
+      transparent 2px,
+      transparent 8px
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -2px 8px rgba(96, 68, 86, 0.07),
+    0 14px 36px -22px rgba(68, 42, 58, 0.2);
+}
+
+.diary-center-valley {
+  background: linear-gradient(
+    90deg,
+    rgba(62, 38, 54, 0) 0%,
+    rgba(88, 58, 76, 0.045) 20%,
+    rgba(72, 46, 62, 0.14) 41%,
+    rgba(42, 24, 36, 0.28) 49.5%,
+    rgba(30, 16, 26, 0.34) 50%,
+    rgba(42, 24, 36, 0.26) 50.5%,
+    rgba(72, 46, 62, 0.14) 59%,
+    rgba(88, 58, 76, 0.045) 80%,
+    rgba(62, 38, 54, 0) 100%
+  );
+}
+
+@keyframes bookCoverSwingOpen {
+  0% {
+    opacity: 0.45;
+    transform: perspective(2200px) rotateY(-28deg) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(2200px) rotateY(0deg) scale(1);
+  }
+}
+
+@keyframes bookCoverCloseIn {
+  0% {
+    opacity: 0.5;
+    transform: perspective(2200px) rotateY(22deg) scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(2200px) rotateY(0deg) scale(1);
+  }
+}
+
+.animate-book-open {
+  transform-origin: center center;
+  animation: bookCoverSwingOpen 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-book-close {
+  transform-origin: left center;
+  animation: bookCoverCloseIn 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Open natural-height book spread (no internal scrollbars or clipped pages) */
+.book-fixed-frame {
+  height: auto;
+}
+
+.book-page-scroll {
+  overflow: visible;
+}
+
+/* Tactile floating 3D cardstock sidebar beside the 9-column book */
+.floating-3d-sidebar {
+  box-shadow:
+    0 22px 44px -20px rgba(62, 34, 52, 0.24),
+    0 10px 20px -12px rgba(62, 34, 52, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -3px 0 rgba(226, 210, 222, 0.6);
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (min-width: 1024px) {
+  .floating-3d-sidebar {
+    transform: perspective(1400px) rotateY(-1.8deg) translateZ(0);
+  }
+  .floating-3d-sidebar:hover {
+    transform: perspective(1400px) rotateY(0deg) translateY(-2px);
+    box-shadow:
+      0 28px 54px -22px rgba(62, 34, 52, 0.28),
+      0 12px 24px -12px rgba(62, 34, 52, 0.16),
+      inset 0 1px 0 rgba(255, 255, 255, 0.96),
+      inset 0 -3px 0 rgba(226, 210, 222, 0.68);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-liquid-active="true"],
+  [data-liquid-active="true"] * {
+    cursor: auto !important;
+  }
+
+  .animate-page-in,
+  .animate-flip-forward,
+  .animate-flip-backward,
+  .paper-diorama-breath,
+  .paper-cloud-drift,
+  .paper-snow,
+  .paper-drizzle,
+  .paper-petal,
+  .paper-leaf,
+  .paper-sun-mote,
+  .paper-frost,
+  .paper-sun-ray {
+    animation: none !important;
+  }
+}
+
+/* Soft page turn reveal */
+@keyframes pageTurnIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.996);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes flipForward {
+  0% {
+    opacity: 0.4;
+    transform: perspective(1600px) translateX(18px) rotateY(-2.4deg) scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1600px) translateX(0) rotateY(0deg) scale(1);
+  }
+}
+
+@keyframes flipBackward {
+  0% {
+    opacity: 0.4;
+    transform: perspective(1600px) translateX(-18px) rotateY(2.4deg) scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1600px) translateX(0) rotateY(0deg) scale(1);
+  }
+}
+
+.animate-page-in {
+  animation: pageTurnIn 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-flip-forward {
+  transform-origin: left center;
+  animation: flipForward 340ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-flip-backward {
+  transform-origin: right center;
+  animation: flipBackward 340ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes rippleExpand {
+  0% {
+    opacity: 0.55;
+    transform: translate(-50%, -50%) scale(0.2);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.8);
+  }
+}
+
+.liquid-ripple {
+  animation: rippleExpand 680ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 100, "opsz" 36;
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hide horizontal scrollbars neatly on date strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Handcrafted 3D paper-cut dynamic weather & ambient motion */
+@keyframes paperDioramaBreath {
+  0%, 100% {
+    transform: scale(1.015) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.045) translate3d(0, -4px, 0);
+  }
+}
+
+@keyframes paperCloudDrift {
+  0% {
+    transform: translate3d(-12%, 0, 0);
+  }
+  50% {
+    transform: translate3d(14%, -3px, 0);
+  }
+  100% {
+    transform: translate3d(-12%, 0, 0);
+  }
+}
+
+@keyframes paperSnowFall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -10%, 0) scale(0.8);
+  }
+  12% {
+    opacity: 0.92;
+  }
+  85% {
+    opacity: 0.78;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(26px, 520%, 0) scale(1.05);
+  }
+}
+
+@keyframes paperDrizzleFall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -25%, 0) rotate(14deg);
+  }
+  15% {
+    opacity: 0.65;
+  }
+  85% {
+    opacity: 0.52;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-44px, 600%, 0) rotate(14deg);
+  }
+}
+
+@keyframes paperPetalDrift {
+  0% {
+    opacity: 0;
+    transform: translate3d(-12px, -15%, 0) rotate(0deg) scale(0.85);
+  }
+  14% {
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate3d(28px, 240%, 0) rotate(130deg) scale(1.05);
+  }
+  88% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-18px, 520%, 0) rotate(260deg) scale(0.8);
+  }
+}
+
+@keyframes paperLeafDrift {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -12%, 0) rotate(-25deg);
+  }
+  14% {
+    opacity: 0.88;
+  }
+  55% {
+    transform: translate3d(34px, 250%, 0) rotate(115deg);
+  }
+  86% {
+    opacity: 0.68;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-12px, 520%, 0) rotate(240deg);
+  }
+}
+
+@keyframes paperSunMote {
+  0%, 100% {
+    opacity: 0.16;
+    transform: translate3d(0, 0, 0) scale(0.8);
+  }
+  50% {
+    opacity: 0.78;
+    transform: translate3d(8px, -18px, 0) scale(1.25);
+  }
+}
+
+@keyframes paperFrostTwinkle {
+  0%, 100% {
+    opacity: 0.1;
+    transform: scale(0.55) rotate(0deg);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.2) rotate(45deg);
+  }
+}
+
+@keyframes paperSunRaySweep {
+  0%, 100% {
+    opacity: 0.14;
+    transform: translate3d(-6%, 0, 0) rotate(-18deg);
+  }
+  50% {
+    opacity: 0.34;
+    transform: translate3d(6%, 0, 0) rotate(-14deg);
+  }
+}
+
+.paper-diorama-breath {
+  animation: paperDioramaBreath 11s ease-in-out infinite;
+  will-change: transform;
+}
+
+.paper-cloud-drift {
+  animation: paperCloudDrift 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+.paper-snow {
+  animation-name: paperSnowFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+.paper-drizzle {
+  animation-name: paperDrizzleFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+.paper-petal {
+  animation-name: paperPetalDrift;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+.paper-leaf {
+  animation-name: paperLeafDrift;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+.paper-sun-mote {
+  animation-name: paperSunMote;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+.paper-frost {
+  animation-name: paperFrostTwinkle;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+.paper-sun-ray {
+  animation: paperSunRaySweep 9s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.paper-grain-overlay {
+  background-image: radial-gradient(rgba(82, 64, 72, 0.08) 0.6px, transparent 0.6px);
+  background-size: 6px 6px;
+}
