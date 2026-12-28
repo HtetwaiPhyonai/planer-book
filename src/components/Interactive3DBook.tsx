@@ -164,6 +164,30 @@ export function Interactive3DBook({
     [animateRollTo, isClosed, roll?.animating]
   );
 
+  useEffect(() => {
+    const handlePageKey = (event: KeyboardEvent) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented) return;
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable || target.closest('input, textarea, select, [contenteditable="true"]'))
+      ) {
+        return;
+      }
+
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        triggerClickRoll('prev');
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        triggerClickRoll('next');
+      }
+    };
+
+    window.addEventListener('keydown', handlePageKey);
+    return () => window.removeEventListener('keydown', handlePageKey);
+  }, [triggerClickRoll]);
+
   const handleZonePointerDown = (side: RollSide, e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
     if (roll?.animating || isClosed) return;
@@ -243,7 +267,16 @@ export function Interactive3DBook({
   };
 
   const handleBookPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDesktop || !tilt3D || prefersReducedMotion || isEditingInside || roll?.dragging || e.pointerType === 'touch') {
+    if (
+      !isDesktop ||
+      !tilt3D ||
+      prefersReducedMotion ||
+      isEditingInside ||
+      roll?.dragging ||
+      e.pointerType === 'touch' ||
+      (e.target instanceof Element &&
+        e.target.closest('input, textarea, select, [data-book-scroll]'))
+    ) {
       return;
     }
     const rect = e.currentTarget.getBoundingClientRect();
@@ -437,7 +470,7 @@ export function Interactive3DBook({
                 <div className="relative z-10 mr-8 my-2">
                   <div className="aspect-[4/3.6] w-full rounded-[20px] overflow-hidden border-[3px] border-[#FFF8EC]/85 bg-[#FAF5F7] shadow-md">
                     {coverFailed ? (
-                      <div className="w-full h-full flex items-center justify-center bg-[#FAF5F7] text-[#6C5E70] font-display italic text-lg px-4 text-center">
+                      <div className="w-full h-full flex items-center justify-center bg-[#FAF5F7] text-[#5E564E] font-display italic text-lg px-4 text-center">
                         {plannerTitle}
                       </div>
                     ) : (
@@ -461,7 +494,7 @@ export function Interactive3DBook({
                     {ownerName || 'Friend'}
                   </p>
                   {motto && (
-                    <p className="font-display italic text-[11px] text-[#6C5E70] truncate mt-0.5">
+                    <p className="font-display italic text-[11px] text-[#5E564E] truncate mt-0.5">
                       &ldquo;{motto}&rdquo;
                     </p>
                   )}
@@ -469,7 +502,7 @@ export function Interactive3DBook({
               </div>
             </button>
 
-            <p className="mt-7 inline-flex items-center gap-1.5 text-xs text-[#6C5E70]">
+            <p className="mt-7 inline-flex items-center gap-1.5 text-xs text-[#5E564E]">
               <Hand className="w-3.5 h-3.5" style={{ color: accentColor }} />
               Tap the diary cover to open
             </p>
@@ -491,7 +524,7 @@ export function Interactive3DBook({
             {/* Tilted 3D Hardcover Diary Assembly */}
             <div
               ref={bookRef}
-              className={`relative w-full transition-transform ease-out ${
+              className={`open-book-frame relative mx-auto box-border transition-transform ease-out ${
                 roll?.dragging ? 'duration-75' : 'duration-300'
               }`}
               style={{
@@ -501,56 +534,45 @@ export function Interactive3DBook({
                     : 'none',
               }}
             >
-              {/* Outer Cloth Hardcover Board Overhang with woven linen texture */}
+              {/* Textured leather folio with stitched inner seam */}
               <div
                 aria-hidden="true"
-                className="hidden sm:block pointer-events-none absolute -inset-x-[12px] -top-[10px] -bottom-[14px] rounded-[34px] diary-cloth-texture transition-colors duration-300"
+                className="pointer-events-none absolute inset-0 rounded-[26px] diary-leather-texture"
                 style={{
-                  background: `linear-gradient(145deg, ${coverColor} 0%, ${spineColor} 52%, ${coverColor} 100%)`,
+                  backgroundColor: coverColor,
                   boxShadow:
-                    '0 24px 48px -18px rgba(48, 26, 40, 0.36), inset 0 1px 0 rgba(255,255,255,0.4), inset 0 -4px 10px rgba(48, 24, 38, 0.24)',
+                    '0 24px 48px -18px rgba(48, 26, 40, 0.36), inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -5px 12px rgba(35, 18, 30, 0.3)',
                 }}
               >
-                <div className="absolute inset-[5px] rounded-[30px] border border-[#FFF8EC]/30" />
+                <div className="absolute inset-[9px] rounded-[20px] border border-dashed border-[#FFF4DE]/65" />
               </div>
 
-              {/* Left Stacked Cotton Paper Thickness Edge (3D block) */}
+              {/* Layered paper edge under the spread */}
               <div
                 aria-hidden="true"
-                className="hidden lg:block pointer-events-none absolute top-[6px] bottom-[4px] -left-[8px] w-[15px] rounded-l-[12px] z-[5]"
+                className="pointer-events-none absolute inset-x-[14px] inset-y-[14px] rounded-[18px] z-[1]"
                 style={{
-                  background:
-                    'repeating-linear-gradient(90deg, #FCF8FA 0px, #FCF8FA 1.6px, #E1D3DC 1.6px, #E1D3DC 2.6px)',
-                  boxShadow: 'inset -3px 0 6px rgba(92, 62, 82, 0.16), -2px 3px 6px rgba(48, 26, 40, 0.14)',
+                  background: '#E8DAD0',
+                  boxShadow: '0 4px 0 #F7F1E9, 0 7px 0 #D7C8BD, 0 9px 10px rgba(48, 26, 40, 0.18)',
                 }}
               />
 
-              {/* Right Stacked Cotton Paper Thickness Edge (3D block) */}
+              {/* Magnetic snap strap on the outer fore-edge */}
               <div
                 aria-hidden="true"
-                className="hidden lg:block pointer-events-none absolute top-[6px] bottom-[4px] -right-[8px] w-[15px] rounded-r-[12px] z-[5]"
+                className="pointer-events-none absolute right-0 top-1/2 z-20 h-12 w-6 -translate-y-1/2 translate-x-1/3 rounded-r-md border border-[#FFF1D1]/40"
                 style={{
-                  background:
-                    'repeating-linear-gradient(90deg, #E1D3DC 0px, #E1D3DC 1px, #FCF8FA 1px, #FCF8FA 2.6px)',
-                  boxShadow: 'inset 3px 0 6px rgba(92, 62, 82, 0.16), 2px 3px 6px rgba(48, 26, 40, 0.14)',
+                  background: `linear-gradient(90deg, ${spineColor}, ${coverColor} 45%, ${spineColor})`,
+                  boxShadow: '2px 3px 7px rgba(35, 18, 30, 0.28)',
                 }}
-              />
-
-              {/* Bottom stacked paper thickness rim */}
-              <div
-                aria-hidden="true"
-                className="hidden sm:block pointer-events-none absolute inset-x-[6px] -bottom-[7px] h-[9px] rounded-b-[24px] z-[4]"
-                style={{
-                  background:
-                    'repeating-linear-gradient(180deg, #F9F4F7 0px, #F9F4F7 1.5px, #DCCCC7 1.5px, #DCCCC7 2.5px)',
-                  boxShadow: '0 4px 10px -2px rgba(48, 26, 40, 0.22)',
-                }}
-              />
+              >
+                <span className="absolute left-1/2 top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#FFF1D1]/80 bg-gradient-to-br from-[#F7ECCF] to-[#C7A96F] shadow-sm" />
+              </div>
 
               {/* Inner Live Open-Book Spread (no preserve-3d here so nested overflow-y scrolling works everywhere) */}
               <div
                 key={contentKey}
-                className="relative z-10 rounded-[22px] sm:rounded-[28px] bg-white book-shadow-3d"
+                className="open-book-content absolute inset-[18px] z-10 rounded-[14px] bg-white book-shadow-3d"
               >
                 {children}
 
@@ -860,83 +882,80 @@ export function Interactive3DBook({
         )}
       </div>
 
-      {/* Compact Tactile 3D Book Control Strip */}
-      <div className="mt-2.5 sm:mt-3 flex items-center justify-between gap-2 px-0.5 text-xs text-[#6C5E70]">
+      {/* Floating book dock */}
+      <div className="mx-auto mt-3 flex w-fit max-w-full flex-wrap items-center justify-center gap-2 rounded-full border border-[#E5DAE2] bg-white/90 p-2 text-xs text-[#5E564E] shadow-[0_8px_24px_-12px_rgba(45,36,48,0.28)] backdrop-blur-md">
         {isClosed ? (
-          <div className="w-full flex flex-wrap items-center justify-center gap-2">
+          <>
             <button
               type="button"
               data-book-hand="grab"
               onClick={() => setIsClosed(false)}
-              className="inline-flex items-center gap-1.5 px-4 sm:px-5 h-8 sm:h-9 rounded-full text-white font-medium shadow-xs transition-opacity hover:opacity-92 whitespace-nowrap"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full px-4 font-medium text-white shadow-xs transition-opacity hover:opacity-92 whitespace-nowrap"
               style={{ backgroundColor: accentColor }}
             >
               <BookOpen className="w-3.5 h-3.5" />
               Open diary book
             </button>
-
             <button
               type="button"
               onClick={() => setTilt3D((t) => !t)}
               aria-pressed={tilt3D}
-              className="hidden lg:inline-flex items-center gap-1.5 px-3.5 h-9 rounded-full border text-[11px] font-medium transition-colors whitespace-nowrap"
+              className="hidden lg:inline-flex h-10 items-center gap-1.5 rounded-full border px-3.5 text-[11px] font-medium transition-colors whitespace-nowrap"
               style={
                 tilt3D
                   ? { backgroundColor: '#FAF5F7', borderColor: accentColor, color: '#2D2430' }
-                  : { backgroundColor: '#FFFFFF', borderColor: '#E5DAE2', color: '#6C5E70' }
+                  : { backgroundColor: '#FFFFFF', borderColor: '#E5DAE2', color: '#5E564E' }
               }
             >
-              <Rotate3d className="w-3.5 h-3.5" style={{ color: tilt3D ? accentColor : '#7A6B7F' }} />
+              <Rotate3d className="w-3.5 h-3.5" style={{ color: tilt3D ? accentColor : '#5E564E' }} />
               {tilt3D ? '3D Desk On' : 'Flat View'}
             </button>
-          </div>
+          </>
         ) : (
           <>
             <button
               type="button"
               data-book-hand="grab"
               onClick={() => triggerClickRoll('prev')}
-              className="inline-flex items-center gap-1 px-2.5 sm:px-3.5 h-8 rounded-full bg-white border border-[#E5DAE2] text-[#2D2430] font-medium hover:bg-[#F7F1F5] transition-colors whitespace-nowrap shrink-0"
+              aria-label={`Roll to ${prevLabel}`}
+              className="inline-flex size-10 items-center justify-center gap-1 rounded-full border border-[#E5DAE2] bg-white font-medium text-[#2D2430] transition-colors hover:bg-[#F7F1F5] sm:w-auto sm:px-3.5"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
-              <span className="sm:hidden">Prev</span>
               <span className="hidden sm:inline">Roll to {prevLabel}</span>
             </button>
 
-            <div className="flex items-center justify-center gap-1.5 sm:gap-2">
-              <button
-                type="button"
-                onClick={() => setIsClosed(true)}
-                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 h-8 rounded-full bg-white border border-[#E5DAE2] text-[11px] font-medium text-[#2D2430] hover:bg-[#F7F1F5] transition-colors whitespace-nowrap shrink-0"
-              >
-                <Book className="w-3.5 h-3.5" style={{ color: accentColor }} />
-                <span className="sm:hidden">Close</span>
-                <span className="hidden sm:inline">Close book</span>
-              </button>
+            <button
+              type="button"
+              onClick={() => setIsClosed(true)}
+              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#E5DAE2] bg-white px-3 text-[11px] font-medium text-[#2D2430] transition-colors hover:bg-[#F7F1F5] whitespace-nowrap"
+            >
+              <Book className="w-3.5 h-3.5" style={{ color: accentColor }} />
+              <span className="hidden sm:inline">Close book</span>
+              <span className="sm:hidden">Close</span>
+            </button>
 
-              <button
-                type="button"
-                onClick={() => setTilt3D((t) => !t)}
-                aria-pressed={tilt3D}
-                className="hidden lg:inline-flex items-center gap-1.5 px-3 h-8 rounded-full border text-[11px] font-medium transition-colors whitespace-nowrap shrink-0"
-                style={
-                  tilt3D
-                    ? { backgroundColor: '#FAF5F7', borderColor: accentColor, color: '#2D2430' }
-                    : { backgroundColor: '#FFFFFF', borderColor: '#E5DAE2', color: '#6C5E70' }
-                }
-              >
-                <Rotate3d className="w-3.5 h-3.5" style={{ color: tilt3D ? accentColor : '#7A6B7F' }} />
-                {tilt3D ? '3D Desk On' : 'Flat View'}
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setTilt3D((t) => !t)}
+              aria-pressed={tilt3D}
+              className="hidden lg:inline-flex h-10 items-center gap-1.5 rounded-full border px-3 text-[11px] font-medium transition-colors whitespace-nowrap"
+              style={
+                tilt3D
+                  ? { backgroundColor: '#FAF5F7', borderColor: accentColor, color: '#2D2430' }
+                  : { backgroundColor: '#FFFFFF', borderColor: '#E5DAE2', color: '#5E564E' }
+              }
+            >
+              <Rotate3d className="w-3.5 h-3.5" style={{ color: tilt3D ? accentColor : '#5E564E' }} />
+              {tilt3D ? '3D Desk On' : 'Flat View'}
+            </button>
 
             <button
               type="button"
               data-book-hand="grab"
               onClick={() => triggerClickRoll('next')}
-              className="inline-flex items-center gap-1 px-2.5 sm:px-3.5 h-8 rounded-full bg-white border border-[#E5DAE2] text-[#2D2430] font-medium hover:bg-[#F7F1F5] transition-colors whitespace-nowrap shrink-0"
+              aria-label={`Roll to ${nextLabel}`}
+              className="inline-flex size-10 items-center justify-center gap-1 rounded-full border border-[#E5DAE2] bg-white font-medium text-[#2D2430] transition-colors hover:bg-[#F7F1F5] sm:w-auto sm:px-3.5"
             >
-              <span className="sm:hidden">Next</span>
               <span className="hidden sm:inline">Roll to {nextLabel}</span>
               <ChevronRight className="w-3.5 h-3.5" />
             </button>

@@ -6,7 +6,6 @@ import {
   Droplets,
   HeartPulse,
   MapPin,
-  PanelRightClose,
   Settings2,
   Sparkles,
   UserCircle2,
@@ -38,7 +37,6 @@ interface FloatingInfoSidebarProps {
   memoriesCount: number;
   tasksDone: number;
   tasksTotal: number;
-  onClose: () => void;
   onOpenAccount: (tab: 'signin' | 'register') => void;
   onSelectView: (view: PlannerView) => void;
   onUpdatePrefs: (patch: Partial<Pick<UserProfile, 'coverTheme' | 'cursorStyle'>>) => void;
@@ -60,7 +58,6 @@ export function FloatingInfoSidebar({
   memoriesCount,
   tasksDone,
   tasksTotal,
-  onClose,
   onOpenAccount,
   onSelectView,
   onUpdatePrefs,
@@ -83,9 +80,9 @@ export function FloatingInfoSidebar({
     : 'Local preview';
 
   return (
-    <aside
-      aria-label="Info and book settings sidebar"
-      className="lg:sticky lg:top-[70px] w-full floating-3d-sidebar rounded-[26px] border border-[#E5DAE2] bg-white/95 backdrop-blur-sm overflow-hidden"
+    <section
+      aria-label="Info and book settings"
+      className="w-full overflow-x-hidden"
     >
       {/* Top woven cloth accent header strip */}
       <div
@@ -96,8 +93,7 @@ export function FloatingInfoSidebar({
       />
 
       <div className="p-4 sm:p-5 space-y-4">
-        {/* Header + ON/OFF Hide Toggle */}
-        <div className="flex items-start justify-between gap-2 pb-3 border-b border-[#EFE7EE]">
+        <div className="pb-3 border-b border-[#EFE7EE]">
           <div className="min-w-0">
             <p className="font-mono-num text-[10px] uppercase tracking-[0.16em] text-[#84748A]">
               Info &amp; Settings
@@ -107,15 +103,6 @@ export function FloatingInfoSidebar({
             </h2>
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Hide info and settings sidebar"
-            title="Hide sidebar"
-            className="w-8 h-8 rounded-xl border border-[#E5DAE2] bg-[#FAF5F7] flex items-center justify-center text-[#5A4B60] hover:text-[#2D2430] hover:bg-[#F2E8EE] transition-colors shrink-0"
-          >
-            <PanelRightClose className="w-4 h-4" />
-          </button>
         </div>
 
         {/* Account & Sync Block */}
@@ -140,7 +127,7 @@ export function FloatingInfoSidebar({
               <p className="text-sm font-medium text-[#2D2430] truncate">
                 {userDisplayName || 'Friend'}
               </p>
-              <p className="text-[11px] text-[#6C5E70] truncate">
+              <p className="text-[11px] text-[#5E564E] truncate">
                 {userEmail || syncText}
               </p>
             </div>
@@ -289,7 +276,7 @@ export function FloatingInfoSidebar({
                       : {
                           backgroundColor: '#FFFFFF',
                           borderColor: '#E5DAE2',
-                          color: '#6C5E70',
+                          color: '#5E564E',
                         }
                   }
                 >
@@ -328,7 +315,7 @@ export function FloatingInfoSidebar({
                           color: '#2D2430',
                           boxShadow: '0 1px 2px rgba(45,36,48,0.1)',
                         }
-                      : { color: '#6C5E70' }
+                      : { color: '#5E564E' }
                   }
                 >
                   {opt.label}
@@ -380,6 +367,6 @@ export function FloatingInfoSidebar({
           )}
         </div>
       </div>
-    </aside>
+    </section>
   );
 }

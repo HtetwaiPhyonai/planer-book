@@ -10,7 +10,7 @@
   --color-linen: #F2EAEF;
   --color-hairline: #E5DAE2;
   --color-ink: #2D2430;
-  --color-ink-muted: #6C5E70;
+  --color-ink-muted: #5E564E;
   --color-berry: #C94C74;
   --color-berry-dark: #A9395E;
   --color-berry-soft: #FAEBF0;
@@ -212,37 +212,87 @@
   animation: bookCoverCloseIn 420ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Open natural-height book spread (no internal scrollbars or clipped pages) */
+/* Compact folio proportions; scale the physical notebook to fit narrow viewports. */
 .book-fixed-frame {
-  height: auto;
+  width: min(100%, clamp(680px, 60vw, 840px));
+  height: clamp(480px, 68dvh, 560px);
 }
 
 .book-page-scroll {
   overflow: visible;
 }
 
-/* Tactile floating 3D cardstock sidebar beside the 9-column book */
-.floating-3d-sidebar {
-  box-shadow:
-    0 22px 44px -20px rgba(62, 34, 52, 0.24),
-    0 10px 20px -12px rgba(62, 34, 52, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    inset 0 -3px 0 rgba(226, 210, 222, 0.6);
-  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1);
+.open-book-frame {
+  width: min(100%, clamp(680px, 60vw, 840px));
+  height: clamp(480px, 68dvh, 560px);
 }
 
-@media (min-width: 1024px) {
-  .floating-3d-sidebar {
-    transform: perspective(1400px) rotateY(-1.8deg) translateZ(0);
+.open-book-content {
+  overflow: hidden;
+}
+
+.diary-leather-texture {
+  background-image:
+    radial-gradient(ellipse at 18% 20%, rgba(255, 255, 255, 0.14), transparent 42%),
+    radial-gradient(ellipse at 82% 76%, rgba(30, 14, 24, 0.18), transparent 48%),
+    repeating-linear-gradient(17deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(107deg, rgba(28, 12, 22, 0.055) 0 1px, transparent 1px 4px);
+}
+
+.workspace-sidebar {
+  transition: width 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (max-width: 1023px) {
+  .workspace-content {
+    padding-left: 88px;
   }
-  .floating-3d-sidebar:hover {
-    transform: perspective(1400px) rotateY(0deg) translateY(-2px);
-    box-shadow:
-      0 28px 54px -22px rgba(62, 34, 52, 0.28),
-      0 12px 24px -12px rgba(62, 34, 52, 0.16),
-      inset 0 1px 0 rgba(255, 255, 255, 0.96),
-      inset 0 -3px 0 rgba(226, 210, 222, 0.68);
+
+  .open-book-frame,
+  .book-fixed-frame {
+    width: min(100%, calc(100vw - 120px));
+    height: min(90dvh, 560px);
+    min-height: 480px;
   }
+
+  .open-book-content {
+    inset: 12px;
+  }
+}
+
+/* Tactile book settings drawer */
+.floating-3d-sidebar {
+  box-shadow: -24px 0 64px -28px rgba(45, 36, 48, 0.3);
+}
+
+.drawer-panel {
+  transform: translateX(105%);
+  opacity: 0.92;
+  visibility: hidden;
+  transition:
+    transform 460ms cubic-bezier(0.22, 1.25, 0.36, 1),
+    opacity 220ms ease,
+    visibility 460ms;
+  will-change: transform;
+}
+
+.drawer-panel[data-open="true"] {
+  transform: translateX(0);
+  opacity: 1;
+  visibility: visible;
+}
+
+.drawer-backdrop {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 220ms ease, visibility 220ms;
+}
+
+.drawer-backdrop[data-open="true"] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -264,6 +314,12 @@
   .paper-frost,
   .paper-sun-ray {
     animation: none !important;
+  }
+
+  .drawer-panel,
+  .drawer-backdrop,
+  .workspace-sidebar {
+    transition: none !important;
   }
 }
 
@@ -328,6 +384,33 @@
 
 .liquid-ripple {
   animation: rippleExpand 680ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.planner-disclosure-content {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 260ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease;
+}
+
+.planner-disclosure-content[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.planner-disclosure-content > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.book-page-face {
+  isolation: isolate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .planner-disclosure-content {
+    transition: none !important;
+  }
 }
 
 .font-display {

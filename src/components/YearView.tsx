@@ -2,12 +2,10 @@ import { useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
-  BookOpen,
   ChevronLeft,
   ChevronRight,
   Layers,
   Pause,
-  PencilLine,
   Play,
 } from 'lucide-react';
 import { COVER_THEMES, CoverTheme, PlannerEntry, PlannerTask, WeatherParticleType } from '../types/planner';
@@ -47,6 +45,7 @@ interface YearViewProps {
   ownerName?: string;
   motto?: string;
   selectedDateKey: string;
+  bookMode: 'edit' | 'read';
   dob?: string;
   onOpenDate: (dateKey: string) => void;
   onMoveOrCopyTask: (task: PlannerTask, targetDateKey: string, mode: MoveActionMode) => void;
@@ -74,7 +73,7 @@ function MonthBunnyArt({
         <span className="font-display italic text-xs text-[#2D2430]">
           {masthead.weatherLabel}
         </span>
-        <span className="text-[10px] text-[#6C5E70] mt-0.5">{masthead.caption}</span>
+        <span className="text-[10px] text-[#5E564E] mt-0.5">{masthead.caption}</span>
       </div>
     );
   }
@@ -278,6 +277,7 @@ export function YearView({
   ownerName,
   motto,
   selectedDateKey,
+  bookMode,
   dob,
   onOpenDate,
   onMoveOrCopyTask,
@@ -290,7 +290,6 @@ export function YearView({
   const [mode, setMode] = useState<'year' | 'month' | 'poster'>('year');
   const [mobilePage, setMobilePage] = useState<'left' | 'right'>('left');
   const [focusMonth, setFocusMonth] = useState(initialMonth);
-  const [bookMode, setBookMode] = useState<'edit' | 'read'>('edit');
   const [weatherOverride, setWeatherOverride] = useState<WeatherParticleType | 'auto'>('auto');
   const [motionEnabled, setMotionEnabled] = useState(true);
 
@@ -392,11 +391,11 @@ export function YearView({
   const secondHalfIndices = [6, 7, 8, 9, 10, 11];
 
   return (
-    <section aria-label="Yearly 365-day planner book spread" className="w-full">
+    <section aria-label="Yearly 365-day planner book spread" className="mx-auto w-full max-w-[1180px]">
       {/* Compact Editorial Year Toolbar */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 mb-2.5 sm:mb-3">
         <div>
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#6C5E70] mb-1">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[#5E564E] mb-1">
             <span className="font-mono-num tabular-nums">{yearStats.totalDays} days</span>
             {yearStats.leap && (
               <>
@@ -421,42 +420,6 @@ export function YearView({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* Reader Mode / Edit segmented pill */}
-          <div
-            role="group"
-            aria-label="Spread view mode"
-            className="flex items-center gap-0.5 p-1 rounded-full bg-white border border-[#E5DAE2]"
-          >
-            <button
-              type="button"
-              onClick={() => setBookMode('edit')}
-              aria-pressed={!isReaderMode}
-              className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded-full transition-colors whitespace-nowrap"
-              style={
-                !isReaderMode
-                  ? { backgroundColor: softColor, color: '#2D2430' }
-                  : { color: '#6C5E70' }
-              }
-            >
-              <PencilLine className="w-3.5 h-3.5" />
-              Edit
-            </button>
-            <button
-              type="button"
-              onClick={() => setBookMode('read')}
-              aria-pressed={isReaderMode}
-              className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded-full transition-colors whitespace-nowrap"
-              style={
-                isReaderMode
-                  ? { backgroundColor: softColor, color: '#2D2430' }
-                  : { color: '#6C5E70' }
-              }
-            >
-              <BookOpen className="w-3.5 h-3.5" />
-              Reader Mode
-            </button>
-          </div>
-
           {/* 3D Paper-Cut World Poster Mode toggle */}
           <button
             type="button"
@@ -589,7 +552,7 @@ export function YearView({
             style={
               mobilePage === 'left'
                 ? { backgroundColor: softColor, color: '#2D2430' }
-                : { color: '#6C5E70' }
+                : { color: '#5E564E' }
             }
           >
             {mode === 'poster' ? 'Left · Poster World' : 'Left · Jan – Jun'}
@@ -602,7 +565,7 @@ export function YearView({
             style={
               mobilePage === 'right'
                 ? { backgroundColor: softColor, color: '#2D2430' }
-                : { color: '#6C5E70' }
+                : { color: '#5E564E' }
             }
           >
             {mode === 'poster' ? 'Right · Weather & Months' : 'Right · Jul – Dec'}
@@ -611,8 +574,8 @@ export function YearView({
       )}
 
       {/* 3D Open-book cotton spread + right-edge die-cut JAN–DEC bookmark tabs */}
-      <div className="relative flex items-start gap-0">
-        <div className="flex-1 min-w-0">
+      <div className="relative mx-auto w-full">
+        <div className="w-full min-w-0">
           <Interactive3DBook
             contentKey={`${mode}-${year}-${mode !== 'year' ? focusMonth : 'all'}-${bookMode}-${monthFlipId}`}
             coverColor={activeCoverMeta.accent}
@@ -638,7 +601,7 @@ export function YearView({
             <div className="relative z-0 grid grid-cols-1 lg:grid-cols-2 rounded-[22px] sm:rounded-[28px]">
               {/* LEFT BOUND COTTON PAGE: 01 · JAN – 06 · JUN */}
               <div
-                className={`p-4 sm:p-5 lg:p-6 lg:pr-10 rounded-[22px] lg:rounded-r-none lg:rounded-l-[28px] flex-col justify-between bg-white ${
+                className={`p-4 sm:p-5 lg:p-6 ps-7 pe-7 book-page-face lg:pr-10 rounded-[22px] lg:rounded-r-none lg:rounded-l-[28px] flex-col justify-between bg-white ${
                   mobilePage === 'left' ? 'flex' : 'hidden lg:flex'
                 }`}
               >
@@ -682,7 +645,7 @@ export function YearView({
 
               {/* RIGHT BOUND COTTON PAGE: 07 · JUL – 12 · DEC */}
               <div
-                className={`p-4 sm:p-5 lg:p-6 lg:pl-10 rounded-[22px] lg:rounded-l-none lg:rounded-r-[28px] flex-col justify-between bg-white ${
+                className={`p-4 sm:p-5 lg:p-6 ps-7 pe-7 book-page-face lg:pl-10 rounded-[22px] lg:rounded-l-none lg:rounded-r-[28px] flex-col justify-between bg-white ${
                   mobilePage === 'right' ? 'flex' : 'hidden lg:flex'
                 }`}
               >
@@ -766,7 +729,7 @@ export function YearView({
                       >
                         {activeMasthead.name}
                       </h2>
-                      <p className="font-display italic text-sm text-[#6C5E70] mt-1">
+                      <p className="font-display italic text-sm text-[#5E564E] mt-1">
                         {activeMasthead.theme.posterCountry} — {activeMasthead.weatherLabel}
                       </p>
                     </div>
@@ -870,7 +833,7 @@ export function YearView({
                                 : {
                                     backgroundColor: '#FFFFFF',
                                     borderColor: '#E5DAE2',
-                                    color: '#6C5E70',
+                                    color: '#5E564E',
                                   }
                             }
                           >
@@ -930,7 +893,7 @@ export function YearView({
                   <p className="text-sm text-[#5A4B60] mt-2 font-display italic">
                     {activeMasthead.theme.posterCountry} — {activeMasthead.caption}
                   </p>
-                  <p className="mt-3 text-xs font-mono-num tabular-nums text-[#6C5E70]">
+                  <p className="mt-3 text-xs font-mono-num tabular-nums text-[#5E564E]">
                     {entries.filter((e) => e.dateKey.startsWith(toMonthKey(year, focusMonth))).length}{' '}
                     written pages · Monday start
                   </p>
@@ -956,7 +919,7 @@ export function YearView({
               </div>
 
               <div className="p-5 sm:p-8 rounded-b-[28px]">
-                <div className="grid grid-cols-7 gap-1.5 text-center text-xs font-mono-num font-medium text-[#6C5E70] mb-2">
+                <div className="grid grid-cols-7 gap-1.5 text-center text-xs font-mono-num font-medium text-[#5E564E] mb-2">
                   {MON_WEEKDAYS_FULL.map((day) => (
                     <span key={day}>{day}</span>
                   ))}
@@ -1021,7 +984,7 @@ export function YearView({
                             </p>
                           )}
                           {taskCount > 0 && (
-                            <p className="text-[10px] font-mono-num tabular-nums text-[#6C5E70]">
+                            <p className="text-[10px] font-mono-num tabular-nums text-[#5E564E]">
                               {taskCount} {taskCount === 1 ? 'item' : 'items'}
                             </p>
                           )}
@@ -1040,7 +1003,7 @@ export function YearView({
         {/* Right-edge die-cut JAN–DEC bookmark tabs (xl desktop open-book stationery detail) */}
         <nav
           aria-label="JAN to DEC bookmark tabs"
-          className="hidden xl:flex flex-col justify-center gap-1 ml-2.5 py-5 z-20 shrink-0"
+          className="hidden xl:flex absolute right-[-54px] top-1/2 z-20 -translate-y-1/2 flex-col justify-center gap-1 py-5"
         >
           {Array.from({ length: 12 }, (_, idx) => {
             const m = getMonthMasthead(idx, coverTheme);

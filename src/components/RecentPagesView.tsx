@@ -71,7 +71,7 @@ export function RecentPagesView({
           <h1 className="font-display text-3xl font-medium text-[#2D2430] tracking-tight">
             Memories &amp; recent pages
           </h1>
-          <p className="text-sm text-[#6C5E70] mt-1">
+          <p className="text-sm text-[#5E564E] mt-1">
             Flip back through your recently opened dates and bookmarked journal memories.
           </p>
         </div>
@@ -91,7 +91,7 @@ export function RecentPagesView({
       {/* Recently visited history strip */}
       {recentDateKeys.length > 0 && (
         <div className="mb-6 flex flex-wrap items-center gap-2">
-          <span className="text-xs text-[#6C5E70] mr-1">Recently visited</span>
+          <span className="text-xs text-[#5E564E] mr-1">Recently visited</span>
           {recentDateKeys.slice(0, 8).map((dk) => (
             <button
               key={dk}
@@ -128,7 +128,7 @@ export function RecentPagesView({
           style={
             moodFilter === 'all'
               ? { backgroundColor: softColor, borderColor: accentColor, color: '#2D2430' }
-              : { backgroundColor: '#FFFFFF', borderColor: '#E5DAE2', color: '#6C5E70' }
+              : { backgroundColor: '#FFFFFF', borderColor: '#E5DAE2', color: '#5E564E' }
           }
         >
           All moods
@@ -144,7 +144,7 @@ export function RecentPagesView({
               style={
                 active
                   ? { backgroundColor: softColor, borderColor: accentColor, color: '#2D2430' }
-                  : { backgroundColor: '#FFFFFF', borderColor: '#E5DAE2', color: '#6C5E70' }
+                  : { backgroundColor: '#FFFFFF', borderColor: '#E5DAE2', color: '#5E564E' }
               }
             >
               {m.label}
@@ -158,7 +158,7 @@ export function RecentPagesView({
           <h2 className="font-display text-xl font-medium text-[#2D2430]">
             {entries.length === 0 ? 'Your planner book is fresh' : 'No matching pages'}
           </h2>
-          <p className="text-sm text-[#6C5E70] mt-2 max-w-md mx-auto">
+          <p className="text-sm text-[#5E564E] mt-2 max-w-md mx-auto">
             {entries.length === 0
               ? 'Start writing today’s spread or load starter bunny pages to explore.'
               : 'Try clearing your search or turning off the Memories filter.'}
@@ -203,7 +203,7 @@ export function RecentPagesView({
                 <div>
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#6C5E70] mb-1">
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#5E564E] mb-1">
                         <span>{relativeDayLabel(entry.dateKey)}</span>
                         <span aria-hidden="true">·</span>
                         <span>{moodLabel}</span>
@@ -237,7 +237,7 @@ export function RecentPagesView({
                 </div>
 
                 <div className="pt-4 border-t border-[#F0E8EE] flex items-center justify-between gap-2">
-                  <div className="text-xs text-[#6C5E70] font-mono-num">
+                  <div className="text-xs text-[#5E564E] font-mono-num">
                     {formatMediumDate(entry.dateKey)} · {counts.done}/{counts.total} tasks
                   </div>
 
