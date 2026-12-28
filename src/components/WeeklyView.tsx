@@ -109,7 +109,7 @@ export function WeeklyView({
       {/* Header & Week Switcher */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
         <div>
-          <div className="flex items-center gap-2 text-xs text-[#6C5E70] mb-1">
+          <div className="flex items-center gap-2 text-xs text-[#5E564E] mb-1">
             <span className="font-mono-num">Week {weekKey.slice(-2)}</span>
             <span aria-hidden="true">·</span>
             <span>Monday start</span>
@@ -193,7 +193,7 @@ export function WeeklyView({
         <div>
           <div className="flex items-center justify-between mb-2">
             <p className="text-xs font-medium text-[#2D2430]">Top priorities</p>
-            <span className="text-xs font-mono-num text-[#6C5E70]">
+            <span className="text-xs font-mono-num text-[#5E564E]">
               {currentPriorities.length}/{SCHEMA_LIMITS.WEEK_PRIORITIES_MAX}
             </span>
           </div>
@@ -267,7 +267,7 @@ export function WeeklyView({
                   <div>
                     <p
                       className="text-xs font-medium"
-                      style={{ color: isToday ? accentColor : '#6C5E70' }}
+                      style={{ color: isToday ? accentColor : '#5E564E' }}
                     >
                       {formatWeekdayShort(dateKey)}
                       {isToday ? ' · Today' : ''}
@@ -355,7 +355,7 @@ export function WeeklyView({
                     ))
                   )}
                   {dayTasks.length > 6 && (
-                    <li className="text-[11px] text-[#6C5E70]">
+                    <li className="text-[11px] text-[#5E564E]">
                       +{dayTasks.length - 6} more on daily page
                     </li>
                   )}

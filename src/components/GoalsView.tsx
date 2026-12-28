@@ -72,7 +72,7 @@ export function GoalsView({
     <section aria-label="Yearly and monthly goals" className="w-full animate-page-in">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
         <div>
-          <div className="flex items-center gap-2 text-xs text-[#6C5E70] mb-1">
+          <div className="flex items-center gap-2 text-xs text-[#5E564E] mb-1">
             <span>{scope === 'year' ? 'Yearly intentions' : 'Monthly focus'}</span>
             <span aria-hidden="true">·</span>
             <span className="font-mono-num">
@@ -93,7 +93,7 @@ export function GoalsView({
               style={
                 scope === 'year'
                   ? { backgroundColor: softColor, color: '#2D2430' }
-                  : { color: '#6C5E70' }
+                  : { color: '#5E564E' }
               }
             >
               Yearly
@@ -105,7 +105,7 @@ export function GoalsView({
               style={
                 scope === 'month'
                   ? { backgroundColor: softColor, color: '#2D2430' }
-                  : { color: '#6C5E70' }
+                  : { color: '#5E564E' }
               }
             >
               Monthly
@@ -189,7 +189,7 @@ export function GoalsView({
           <p className="font-display text-xl font-medium text-[#2D2430]">
             No {scope === 'year' ? 'yearly' : 'monthly'} goals yet
           </p>
-          <p className="text-sm text-[#6C5E70] mt-2">
+          <p className="text-sm text-[#5E564E] mt-2">
             Write down one meaningful intention above for {periodKey}.
           </p>
         </div>
@@ -231,7 +231,7 @@ export function GoalsView({
                       {goal.completed && <Check className="w-3.5 h-3.5" strokeWidth={3} />}
                     </button>
                     <div className="min-w-0">
-                      <p className="text-xs text-[#6C5E70] mb-0.5">
+                      <p className="text-xs text-[#5E564E] mb-0.5">
                         {GOAL_CATEGORY_LABELS[goal.category]} · {goal.periodKey}
                       </p>
                       <h2
@@ -261,7 +261,7 @@ export function GoalsView({
               </div>
 
               <div className="pl-9 pt-2">
-                <div className="flex items-center justify-between text-xs text-[#6C5E70] mb-1.5">
+                <div className="flex items-center justify-between text-xs text-[#5E564E] mb-1.5">
                   <span>Progress</span>
                   <span className="font-mono-num text-[#2D2430] font-medium">
                     {goal.progress}%

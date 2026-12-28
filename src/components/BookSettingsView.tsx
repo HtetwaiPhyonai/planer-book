@@ -192,7 +192,7 @@ export function BookSettingsView({
           <h1 className="font-display text-3xl font-medium text-[#2D2430] tracking-tight">
             Book cover &amp; personal profile
           </h1>
-          <p className="text-sm text-[#6C5E70] mt-1">
+          <p className="text-sm text-[#5E564E] mt-1">
             Personalize your cover, save birthday, blood type, and emergency info, or back up your book.
           </p>
         </div>
@@ -223,7 +223,7 @@ export function BookSettingsView({
                 {pronouns ? <span className="text-xs font-normal text-[#7A6B7F]"> · {pronouns}</span> : null}
               </p>
               {(location || (bloodType && bloodType !== 'unknown')) && (
-                <p className="text-xs text-[#6C5E70] mt-0.5 font-mono-num">
+                <p className="text-xs text-[#5E564E] mt-0.5 font-mono-num">
                   {[location, bloodType !== 'unknown' ? `Blood ${bloodType}` : '']
                     .filter(Boolean)
                     .join(' · ')}
@@ -282,7 +282,7 @@ export function BookSettingsView({
                           : {
                               backgroundColor: '#FFFFFF',
                               borderColor: '#E5DAE2',
-                              color: '#6C5E70',
+                              color: '#5E564E',
                             }
                       }
                     >
@@ -318,7 +318,7 @@ export function BookSettingsView({
                           : {
                               backgroundColor: '#FFFFFF',
                               borderColor: '#E5DAE2',
-                              color: '#6C5E70',
+                              color: '#5E564E',
                             }
                       }
                     >
@@ -375,7 +375,7 @@ export function BookSettingsView({
               <h2 className="font-display text-2xl font-medium text-[#2D2430]">
                 Personal info &amp; health card
               </h2>
-              <p className="text-xs text-[#6C5E70] mt-1">
+              <p className="text-xs text-[#5E564E] mt-1">
                 Private to your planner book — like the opening &ldquo;If Found&rdquo; page of a paper diary.
               </p>
             </div>
@@ -599,7 +599,7 @@ export function BookSettingsView({
           <div className="space-y-3">
             <div>
               <p className="text-sm font-medium text-[#2D2430]">Planner backup &amp; restore</p>
-              <p className="text-xs text-[#6C5E70] mt-1 leading-relaxed">
+              <p className="text-xs text-[#5E564E] mt-1 leading-relaxed">
                 Download a complete JSON copy of your profile, daily pages, tasks, habits, weekly plans, and goals—or restore from a previous backup.
               </p>
             </div>
@@ -653,7 +653,7 @@ export function BookSettingsView({
           <div className="space-y-3">
             <div>
               <p className="text-sm font-medium text-[#2D2430]">Account &amp; cloud sync</p>
-              <p className="text-xs text-[#6C5E70] mt-1 leading-relaxed">
+              <p className="text-xs text-[#5E564E] mt-1 leading-relaxed">
                 {isSignedIn
                   ? needsEmailVerification
                     ? `Signed in as ${userEmail || profile.displayName} — verify your email to unlock private cloud sync.`

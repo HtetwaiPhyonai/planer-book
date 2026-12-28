@@ -52,7 +52,7 @@ export function HabitsView({
     <section aria-label="Habit tracker" className="w-full animate-page-in">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
         <div>
-          <p className="text-xs text-[#6C5E70] mb-1">
+          <p className="text-xs text-[#5E564E] mb-1">
             Week {weekKey.slice(-2)} · {formatWeekRange(weekKeys)} · Monday start
           </p>
           <h1 className="font-display text-3xl font-medium text-[#2D2430] tracking-tight">
@@ -143,7 +143,7 @@ export function HabitsView({
         {/* Weekly tracker table (Monday -> Sunday) */}
         <div className="overflow-x-auto">
           <div className="min-w-[680px]">
-            <div className="grid grid-cols-[minmax(200px,1.5fr)_repeat(7,52px)_80px_48px] items-center px-6 sm:px-8 py-4 border-b border-[#EFE7EE] text-xs text-[#6C5E70]">
+            <div className="grid grid-cols-[minmax(200px,1.5fr)_repeat(7,52px)_80px_48px] items-center px-6 sm:px-8 py-4 border-b border-[#EFE7EE] text-xs text-[#5E564E]">
               <span>Habit</span>
               {weekKeys.map((key) => {
                 const isToday = key === todayKey();
@@ -164,7 +164,7 @@ export function HabitsView({
 
             {habits.length === 0 ? (
               <div className="px-6 py-12 text-center">
-                <p className="text-sm text-[#6C5E70]">No habits added yet.</p>
+                <p className="text-sm text-[#5E564E]">No habits added yet.</p>
               </div>
             ) : (
               <div className="divide-y divide-[#F1E9EF]">
@@ -179,7 +179,7 @@ export function HabitsView({
                         <p className="text-sm font-medium text-[#2D2430] truncate">
                           {habit.name}
                         </p>
-                        <p className="text-xs text-[#6C5E70] mt-0.5">
+                        <p className="text-xs text-[#5E564E] mt-0.5">
                           {HABIT_CATEGORY_LABELS[habit.category]}
                         </p>
                       </div>

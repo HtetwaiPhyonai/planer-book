@@ -35,6 +35,13 @@ function isBookHandTarget(target: EventTarget | null): boolean {
   return Boolean(target.closest('[data-book-hand]'));
 }
 
+function shouldSuppressRipple(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return false;
+  return Boolean(
+    target.closest('input, textarea, button.rounded-full, button.rounded-lg, [data-liquid-no-ripple]')
+  );
+}
+
 export function LiquidCursor({ styleMode, accentColor }: LiquidCursorProps) {
   const layerRef = useRef<HTMLDivElement | null>(null);
   const rippleLayerRef = useRef<HTMLDivElement | null>(null);
@@ -60,7 +67,12 @@ export function LiquidCursor({ styleMode, accentColor }: LiquidCursorProps) {
 
     // Spawn expanding watercolor ripple on pointer down (works on both desktop and touch)
     const handleRipple = (e: PointerEvent) => {
-      if (styleMode === 'off' || prefersReduced || !rippleLayerRef.current) return;
+      if (
+        styleMode === 'off' ||
+        prefersReduced ||
+        shouldSuppressRipple(e.target) ||
+        !rippleLayerRef.current
+      ) return;
       const ripple = document.createElement('span');
       ripple.className = 'liquid-ripple pointer-events-none fixed rounded-full';
       ripple.style.left = `${e.clientX}px`;
@@ -100,6 +112,7 @@ export function LiquidCursor({ styleMode, accentColor }: LiquidCursorProps) {
     let pressing = false;
     let overText = false;
     let overBookHand = false;
+    let overCrispTarget = false;
     let hoverScale = 1;
 
     const nodes: BlobNode[] = Array.from({ length: NODE_COUNT }, () => ({
@@ -121,7 +134,8 @@ export function LiquidCursor({ styleMode, accentColor }: LiquidCursorProps) {
           n.vy = 0;
         });
       }
-      hovering = isInteractiveTarget(e.target);
+      overCrispTarget = shouldSuppressRipple(e.target);
+      hovering = isInteractiveTarget(e.target) && !overCrispTarget;
       overText = isTextInputTarget(e.target);
       overBookHand = isBookHandTarget(e.target);
     };
@@ -151,7 +165,17 @@ export function LiquidCursor({ styleMode, accentColor }: LiquidCursorProps) {
     let rafId = 0;
 
     const animate = () => {
-      const targetScale = overBookHand ? 0.35 : pressing ? 0.78 : overText ? 0.45 : hovering ? 1.52 : 1;
+      const targetScale = overBookHand
+        ? 0.35
+        : overCrispTarget
+        ? 1
+        : pressing
+        ? 0.78
+        : overText
+        ? 0.45
+        : hovering
+        ? 1.52
+        : 1;
       hoverScale += (targetScale - hoverScale) * 0.18;
 
       // Head node chases pointer with crisp silky spring

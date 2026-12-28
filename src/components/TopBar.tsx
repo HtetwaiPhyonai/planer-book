@@ -19,7 +19,7 @@ interface TopBarProps {
   userDisplayName: string;
   userPhotoUrl?: string | null;
   sidebarOpen: boolean;
-  onToggleSidebar: () => void;
+  onToggleSidebar: (trigger: HTMLButtonElement) => void;
   onOpenAccount: (tab: 'signin' | 'register') => void;
 }
 
@@ -70,7 +70,7 @@ export function TopBar({
                   type="button"
                   onClick={() => onSelectView(item.id)}
                   className={`relative py-1 whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 rounded ${
-                    active ? 'text-[#2D2430]' : 'text-[#6C5E70] hover:text-[#2D2430]'
+                    active ? 'text-[#2D2430]' : 'text-[#5E564E] hover:text-[#2D2430]'
                   }`}
                 >
                   {item.label}
@@ -90,10 +90,10 @@ export function TopBar({
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
-              onClick={onToggleSidebar}
+              onClick={(event) => onToggleSidebar(event.currentTarget)}
               aria-pressed={sidebarOpen}
-              aria-label={sidebarOpen ? 'Hide info and settings sidebar' : 'Show info and settings sidebar'}
-              title={sidebarOpen ? 'Hide Info & Settings' : 'Show Info & Settings'}
+              aria-label={sidebarOpen ? 'Close info and settings drawer' : 'Open info and settings drawer'}
+              title={sidebarOpen ? 'Close Info & Settings' : 'Open Info & Settings'}
               className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 h-8 text-xs font-medium rounded-xl border transition-colors whitespace-nowrap shrink-0"
               style={
                 sidebarOpen
@@ -105,7 +105,7 @@ export function TopBar({
                   : {
                       backgroundColor: '#FFFFFF',
                       borderColor: '#DFD2DC',
-                      color: '#6C5E70',
+                      color: '#5E564E',
                     }
               }
             >
@@ -172,7 +172,7 @@ export function TopBar({
               type="button"
               onClick={() => onSelectView(item.id)}
               className="flex flex-col items-center justify-center min-h-[44px] gap-0.5 transition-colors"
-              style={{ color: active ? accentColor : '#6C5E70' }}
+              style={{ color: active ? accentColor : '#5E564E' }}
             >
               <Icon className="w-[19px] h-[19px]" strokeWidth={active ? 2.2 : 1.75} />
               <span className="text-[10px] font-medium whitespace-nowrap">{item.label}</span>

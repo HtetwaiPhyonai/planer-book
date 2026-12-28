@@ -1,18 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight } from 'lucide-react';
-import {
-  ART_ASSETS,
-  COVER_THEMES,
-  PlannerView,
-  STICKER_OPTIONS,
-} from './types/planner';
-import { formatMediumDate, relativeDayLabel, todayKey } from './lib/dates';
-import { formatNotePreview } from './lib/noteFormat';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ART_ASSETS, COVER_THEMES, PlannerView } from './types/planner';
+import { todayKey } from './lib/dates';
 import { usePlannerData } from './hooks/usePlannerData';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { LiquidCursor } from './components/LiquidCursor';
 import { LiquidSurfaceController } from './components/LiquidSurfaceController';
-import { TopBar } from './components/TopBar';
 import { DailySpread } from './components/DailySpread';
 import { WeeklyView } from './components/WeeklyView';
 import { YearView } from './components/YearView';
@@ -23,38 +15,16 @@ import { BookSettingsView } from './components/BookSettingsView';
 import { UndoToast } from './components/UndoToast';
 import { AccountModal, AccountModalTab } from './components/AccountModal';
 import { FloatingInfoSidebar } from './components/FloatingInfoSidebar';
-
-const SIDEBAR_PREF_KEY = 'mochi_info_sidebar_open';
+import { WorkspaceSidebar } from './components/WorkspaceSidebar';
 
 function PlannerAppContent() {
   const [activeView, setActiveView] = useState<PlannerView>('today');
   const [selectedDateKey, setSelectedDateKey] = useState<string>(todayKey());
   const [accountModalOpen, setAccountModalOpen] = useState(false);
   const [accountModalTab, setAccountModalTab] = useState<AccountModalTab>('signin');
-  const [sidebarOpen, setSidebarOpen] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return true;
-    try {
-      const saved = window.localStorage.getItem(SIDEBAR_PREF_KEY);
-      if (saved === 'true' || saved === 'false') {
-        return saved === 'true';
-      }
-    } catch {
-      // Ignore storage access issues
-    }
-    return window.matchMedia('(min-width: 1024px)').matches;
-  });
-
-  const handleToggleSidebar = () => {
-    setSidebarOpen((prev) => {
-      const next = !prev;
-      try {
-        window.localStorage.setItem(SIDEBAR_PREF_KEY, String(next));
-      } catch {
-        // Ignore storage access issues
-      }
-      return next;
-    });
-  };
+  const [sidebarExpanded, setSidebarExpanded] = useState(false);
+  const [bookMode, setBookMode] = useState<'edit' | 'read'>('edit');
+  const workspaceScrollRef = useRef<HTMLElement | null>(null);
 
   const {
     user,
@@ -161,16 +131,16 @@ function PlannerAppContent() {
     setSelectedDateKey(dateKey);
     setActiveView('today');
     void recordVisitedDate(dateKey);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    workspaceScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
     <LiquidSurfaceController enabled={profile.cursorStyle !== 'off'}>
-      <div className="relative min-h-screen flex flex-col bg-[#FAF5F7] overflow-x-clip">
+      <div className="relative isolate h-dvh w-screen overflow-hidden bg-[#FAF5F7]">
         {/* Subtle sunlit cotton-linen desk backdrop with dappled shadows & dried chamomile */}
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-0 opacity-45"
+          className="pointer-events-none absolute inset-0 z-0 opacity-45"
           style={{
             backgroundImage: `url(${ART_ASSETS.deskBackdrop})`,
             backgroundSize: 'cover',
@@ -179,31 +149,18 @@ function PlannerAppContent() {
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-0 bg-gradient-to-b from-[#FAF5F7]/75 via-[#FAF5F7]/84 to-[#FAF5F7]/92"
+          className="pointer-events-none absolute inset-0 z-0 bg-gradient-to-b from-[#FAF5F7]/75 via-[#FAF5F7]/84 to-[#FAF5F7]/92"
         />
 
         {/* Physics-driven Liquid Cursor & click ripple overlay */}
         <LiquidCursor styleMode={profile.cursorStyle} accentColor={activeTheme.accent} />
 
-        <div className="relative z-10 flex flex-col min-h-screen">
-          <TopBar
-            activeView={activeView}
-            onSelectView={setActiveView}
-            plannerTitle={profile.plannerTitle}
-            accentColor={activeTheme.accent}
-            isSignedIn={isSignedIn}
-            authBusy={authBusy}
-            userDisplayName={user?.displayName || profile.displayName}
-            userPhotoUrl={user?.photoURL}
-            sidebarOpen={sidebarOpen}
-            onToggleSidebar={handleToggleSidebar}
-            onOpenAccount={openAccountModal}
-          />
-
-          <main className="flex-1 w-full max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-6 pt-3 pb-24 md:pb-12">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-              {/* Primary Book & Workspace Column (9 cols when sidebar ON, 12 cols when OFF) */}
-              <div className={sidebarOpen ? 'lg:col-span-9 min-w-0' : 'lg:col-span-12 min-w-0'}>
+        <div className="relative z-10 h-full min-h-0">
+          <main
+            ref={workspaceScrollRef}
+            className="absolute inset-0 overflow-y-auto overscroll-contain"
+          >
+            <div className="workspace-content mx-auto w-full max-w-[1440px] min-w-0 px-3 pb-24 pt-4 sm:px-5 md:pb-12 lg:px-6">
             {needsEmailVerification && (
               <div className="mb-5 px-5 py-3.5 rounded-2xl bg-[#FBF1E6] border border-[#E7C6A1] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
@@ -242,7 +199,7 @@ function PlannerAppContent() {
                   <p className="text-sm font-medium text-[#2D2430]">
                     Bring your local preview pages into your account?
                   </p>
-                  <p className="text-xs text-[#6C5E70] mt-0.5">
+                  <p className="text-xs text-[#5E564E] mt-0.5">
                     Existing cloud pages will not be overwritten.
                   </p>
                 </div>
@@ -258,7 +215,7 @@ function PlannerAppContent() {
                   <button
                     type="button"
                     onClick={dismissLocalImport}
-                    className="px-3.5 py-2 rounded-xl text-xs font-medium text-[#6C5E70] hover:bg-[#F5EEF3] whitespace-nowrap"
+                    className="px-3.5 py-2 rounded-xl text-xs font-medium text-[#5E564E] hover:bg-[#F5EEF3] whitespace-nowrap"
                   >
                     Dismiss
                   </button>
@@ -280,6 +237,8 @@ function PlannerAppContent() {
                 <DailySpread
                   selectedDateKey={selectedDateKey}
                   onSelectDateKey={handleOpenDate}
+                  bookMode={bookMode}
+                  onBookModeChange={setBookMode}
                   entry={selectedEntry}
                   allEntryDateKeys={allEntryDateKeys}
                   tasks={tasks}
@@ -307,62 +266,6 @@ function PlannerAppContent() {
                   }
                 />
 
-                {recentPreviewEntries.length > 0 && (
-                  <section aria-label="Other recent pages" className="mt-12">
-                    <div className="flex items-end justify-between gap-4 mb-4">
-                      <div>
-                        <h2 className="font-display text-xl sm:text-2xl font-medium text-[#2D2430] tracking-tight">
-                          Recent bunny pages
-                        </h2>
-                        <p className="text-xs text-[#6C5E70] mt-0.5">
-                          Flip directly back to an earlier day in your year.
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setActiveView('memories')}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-[#2D2430] hover:underline whitespace-nowrap shrink-0"
-                      >
-                        View all
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                      {recentPreviewEntries.map((item) => {
-                        const sticker = STICKER_OPTIONS.find((s) => s.id === item.sticker);
-                        return (
-                          <button
-                            key={item.id}
-                            type="button"
-                            onClick={() => handleOpenDate(item.dateKey)}
-                            className="text-left bg-white/95 rounded-2xl p-5 border border-[#E5DAE2] hover:border-[#D4BECB] transition-all hover:-translate-y-0.5 flex items-start justify-between gap-3"
-                          >
-                            <div className="min-w-0">
-                              <p className="text-xs text-[#6C5E70] font-mono-num">
-                                {relativeDayLabel(item.dateKey)} · {formatMediumDate(item.dateKey)}
-                              </p>
-                              <h3 className="font-display text-base font-medium text-[#2D2430] mt-1 line-clamp-1">
-                                {item.title || 'Untitled page'}
-                              </h3>
-                              <p className="text-xs text-[#6C5E70] mt-1.5 line-clamp-2 leading-relaxed">
-                                {formatNotePreview(item.note) || 'Open this day to add notes.'}
-                              </p>
-                            </div>
-                            {sticker?.src && (
-                              <img
-                                src={sticker.src}
-                                alt={`${sticker.label} bunny`}
-                                referrerPolicy="no-referrer"
-                                className="w-14 h-14 object-contain mix-blend-multiply shrink-0 pointer-events-none"
-                              />
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </section>
-                )}
               </>
             )}
 
@@ -401,6 +304,7 @@ function PlannerAppContent() {
                 plannerTitle={profile.plannerTitle}
                 ownerName={user?.displayName || profile.displayName}
                 motto={profile.motto}
+                bookMode={bookMode}
                 selectedDateKey={selectedDateKey}
                 dob={profile.dob}
                 onOpenDate={handleOpenDate}
@@ -474,36 +378,44 @@ function PlannerAppContent() {
                 onBackToToday={() => setActiveView('today')}
               />
             )}
-              </div>
-
-              {/* Floating 3D Info & Settings Sidebar (3 cols on desktop, collapsible card on mobile) */}
-              {sidebarOpen && (
-                <div className="order-first lg:order-none lg:col-span-3 min-w-0">
-                  <FloatingInfoSidebar
-                    profile={profile}
-                    userDisplayName={user?.displayName || profile.displayName}
-                    userEmail={user?.email}
-                    userPhotoUrl={user?.photoURL}
-                    isSignedIn={isSignedIn}
-                    isOnline={isOnline}
-                    loadingCloud={loadingCloud}
-                    authBusy={authBusy}
-                    accentColor={activeTheme.accent}
-                    softColor={activeTheme.soft}
-                    activeView={activeView}
-                    pagesWritten={sidebarStats.pagesWritten}
-                    memoriesCount={sidebarStats.memoriesCount}
-                    tasksDone={sidebarStats.tasksDone}
-                    tasksTotal={sidebarStats.tasksTotal}
-                    onClose={handleToggleSidebar}
-                    onOpenAccount={openAccountModal}
-                    onSelectView={setActiveView}
-                    onUpdatePrefs={(patch) => void updateProfilePrefs(patch)}
-                  />
-                </div>
-              )}
             </div>
           </main>
+
+          <WorkspaceSidebar
+            expanded={sidebarExpanded}
+            onToggleExpanded={() => setSidebarExpanded((expanded) => !expanded)}
+            activeView={activeView}
+            onSelectView={setActiveView}
+            selectedDateKey={selectedDateKey}
+            onOpenDate={handleOpenDate}
+            bookMode={bookMode}
+            onBookModeChange={setBookMode}
+            recentEntries={recentPreviewEntries}
+            plannerTitle={profile.plannerTitle}
+            accentColor={activeTheme.accent}
+            softColor={activeTheme.soft}
+          >
+            <FloatingInfoSidebar
+              profile={profile}
+              userDisplayName={user?.displayName || profile.displayName}
+              userEmail={user?.email}
+              userPhotoUrl={user?.photoURL}
+              isSignedIn={isSignedIn}
+              isOnline={isOnline}
+              loadingCloud={loadingCloud}
+              authBusy={authBusy}
+              accentColor={activeTheme.accent}
+              softColor={activeTheme.soft}
+              activeView={activeView}
+              pagesWritten={sidebarStats.pagesWritten}
+              memoriesCount={sidebarStats.memoriesCount}
+              tasksDone={sidebarStats.tasksDone}
+              tasksTotal={sidebarStats.tasksTotal}
+              onOpenAccount={openAccountModal}
+              onSelectView={setActiveView}
+              onUpdatePrefs={(patch) => void updateProfilePrefs(patch)}
+            />
+          </WorkspaceSidebar>
 
           <AccountModal
             open={accountModalOpen}
@@ -538,27 +450,6 @@ function PlannerAppContent() {
             />
           )}
 
-          {/* Quiet minimal footer */}
-          <footer className="hidden md:block border-t border-[#E8DDE5] py-5 bg-[#FAF5F7]/70">
-            <div className="max-w-[1440px] mx-auto px-6 lg:px-6 flex items-center justify-between text-xs text-[#6C5E70]">
-              <span>{profile.plannerTitle || 'Mochi Bunny'} Planner</span>
-              <div className="flex items-center gap-2">
-                {COVER_THEMES.map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => void updateProfilePrefs({ coverTheme: t.id })}
-                    aria-label={`Switch cover theme to ${t.label}`}
-                    className="w-4 h-4 rounded-full border transition-transform hover:scale-110"
-                    style={{
-                      backgroundColor: t.accent,
-                      borderColor: profile.coverTheme === t.id ? '#2D2430' : 'transparent',
-                    }}
-                  />
-                ))}
-              </div>
-            </div>
-          </footer>
         </div>
       </div>
     </LiquidSurfaceController>

@@ -232,7 +232,7 @@ export function AccountModal({
                       <span className="text-xs font-normal text-[#7A6B7F]"> · {profile.pronouns}</span>
                     ) : null}
                   </p>
-                  <p className="text-xs text-[#6C5E70] truncate">{user.email || 'No email listed'}</p>
+                  <p className="text-xs text-[#5E564E] truncate">{user.email || 'No email listed'}</p>
                   <p className="text-[11px] font-mono-num text-[#8A7B90] mt-0.5">{providerLabel}</p>
                 </div>
               </div>
@@ -371,7 +371,7 @@ export function AccountModal({
                   className={`py-2 rounded-lg text-xs font-medium transition-colors ${
                     tab === 'signin'
                       ? 'bg-white text-[#2D2430] shadow-xs'
-                      : 'text-[#6C5E70] hover:text-[#2D2430]'
+                      : 'text-[#5E564E] hover:text-[#2D2430]'
                   }`}
                 >
                   Sign in
@@ -384,7 +384,7 @@ export function AccountModal({
                   className={`py-2 rounded-lg text-xs font-medium transition-colors ${
                     tab === 'register'
                       ? 'bg-white text-[#2D2430] shadow-xs'
-                      : 'text-[#6C5E70] hover:text-[#2D2430]'
+                      : 'text-[#5E564E] hover:text-[#2D2430]'
                   }`}
                 >
                   Register account
@@ -480,7 +480,7 @@ export function AccountModal({
                       <button
                         type="button"
                         onClick={() => void handleForgotPassword()}
-                        className="text-[11px] text-[#6C5E70] hover:text-[#2D2430] underline underline-offset-2"
+                        className="text-[11px] text-[#5E564E] hover:text-[#2D2430] underline underline-offset-2"
                       >
                         Forgot password?
                       </button>
@@ -570,7 +570,7 @@ export function AccountModal({
               </form>
 
               {/* Calm privacy & local preview import note */}
-              <div className="pt-3 border-t border-[#EFE7EE] text-[11px] text-[#6C5E70] leading-relaxed space-y-1">
+              <div className="pt-3 border-t border-[#EFE7EE] text-[11px] text-[#5E564E] leading-relaxed space-y-1">
                 <p>
                   Every account gets its own private planner book across daily pages, tasks,
                   weekly plans, goals, and habits.

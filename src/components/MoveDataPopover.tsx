@@ -113,7 +113,7 @@ export function MoveDataPopover({
               type="button"
               onClick={() => setMode('move')}
               className={`inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg text-[11px] font-medium transition-colors whitespace-nowrap ${
-                mode === 'move' ? 'bg-white text-[#2D2430] shadow-xs' : 'text-[#6C5E70]'
+                mode === 'move' ? 'bg-white text-[#2D2430] shadow-xs' : 'text-[#5E564E]'
               }`}
             >
               <ArrowRightLeft className="w-3 h-3" />
@@ -123,7 +123,7 @@ export function MoveDataPopover({
               type="button"
               onClick={() => setMode('copy')}
               className={`inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg text-[11px] font-medium transition-colors whitespace-nowrap ${
-                mode === 'copy' ? 'bg-white text-[#2D2430] shadow-xs' : 'text-[#6C5E70]'
+                mode === 'copy' ? 'bg-white text-[#2D2430] shadow-xs' : 'text-[#5E564E]'
               }`}
             >
               <Copy className="w-3 h-3" />
@@ -132,7 +132,7 @@ export function MoveDataPopover({
           </div>
 
           {/* Quick target buttons */}
-          <p className="text-[11px] text-[#6C5E70] mb-1.5">Quick targets</p>
+          <p className="text-[11px] text-[#5E564E] mb-1.5">Quick targets</p>
           <div className="grid grid-cols-2 gap-1.5 mb-3">
             <button
               type="button"
@@ -141,7 +141,7 @@ export function MoveDataPopover({
               style={{ backgroundColor: targetDate === tomorrowKey ? softColor : '#FFFFFF' }}
             >
               <span className="block text-xs font-medium text-[#2D2430]">Tomorrow</span>
-              <span className="block text-[10px] font-mono-num text-[#6C5E70]">
+              <span className="block text-[10px] font-mono-num text-[#5E564E]">
                 {formatShortDate(tomorrowKey)}
               </span>
             </button>
@@ -152,14 +152,14 @@ export function MoveDataPopover({
               style={{ backgroundColor: targetDate === nextMondayKey ? softColor : '#FFFFFF' }}
             >
               <span className="block text-xs font-medium text-[#2D2430]">Next Mon</span>
-              <span className="block text-[10px] font-mono-num text-[#6C5E70]">
+              <span className="block text-[10px] font-mono-num text-[#5E564E]">
                 {formatShortDate(nextMondayKey)}
               </span>
             </button>
           </div>
 
           {/* Date picker target */}
-          <label className="block text-[11px] text-[#6C5E70] mb-1" htmlFor={`move-date-${sourceDateKey}`}>
+          <label className="block text-[11px] text-[#5E564E] mb-1" htmlFor={`move-date-${sourceDateKey}`}>
             Pick any date
           </label>
           <div className="flex items-center gap-2">

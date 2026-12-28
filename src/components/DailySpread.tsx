@@ -1,15 +1,14 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
-  BookOpen,
   Bookmark,
   Check,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   Clock,
   Cloud,
   CloudRain,
   Droplets,
-  PencilLine,
   Plus,
   Sun,
   Trash2,
@@ -32,16 +31,12 @@ import {
 } from '../types/planner';
 import {
   daysInYear,
-  formatDayNumber,
   formatLongDate,
   formatShortDate,
-  formatWeekdayShort,
   getDayOfYear,
-  getISOWeekDates,
   getISOWeekKey,
   relativeDayLabel,
   shiftDateKey,
-  todayKey,
   yearFromDateKey,
 } from '../lib/dates';
 import { getMastheadForDateKey } from '../lib/seasonalTheme';
@@ -60,6 +55,8 @@ import {
 interface DailySpreadProps {
   selectedDateKey: string;
   onSelectDateKey: (dateKey: string) => void;
+  bookMode: 'edit' | 'read';
+  onBookModeChange: (mode: 'edit' | 'read') => void;
   entry: PlannerEntry | undefined;
   allEntryDateKeys: Set<string>;
   tasks: PlannerTask[];
@@ -104,13 +101,57 @@ const WEATHER_ICONS: Record<WeatherType, typeof Sun> = {
 
 const PRIORITY_LABEL: Record<TaskPriority, { text: string; className: string }> = {
   gentle: { text: 'Gentle', className: 'text-[#3E7B61]' },
-  normal: { text: 'Routine', className: 'text-[#6C5E70]' },
+  normal: { text: 'Routine', className: 'text-[#5E564E]' },
   important: { text: 'Priority', className: 'text-[#A9395E] font-semibold' },
 };
+
+function DisclosureSection({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const contentId = useId();
+
+  return (
+    <section className="planner-disclosure rounded-xl border border-[#E8DDE5] bg-white/80">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={contentId}
+        onClick={() => setOpen((value) => !value)}
+        className="flex min-h-11 w-full items-center justify-between gap-3 px-3 text-left text-xs font-medium text-[#2D2430]"
+      >
+        <span>{title}</span>
+        <ChevronDown
+          aria-hidden="true"
+          className={`w-4 h-4 shrink-0 text-[#5E564E] transition-transform duration-200 ${
+            open ? 'rotate-180' : ''
+          }`}
+        />
+      </button>
+      <div
+        id={contentId}
+        className="planner-disclosure-content"
+        data-open={open}
+        aria-hidden={!open}
+        inert={!open}
+      >
+        <div>
+          <div className="px-3 pb-3">{children}</div>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export function DailySpread({
   selectedDateKey,
   onSelectDateKey,
+  bookMode,
+  onBookModeChange,
   entry,
   allEntryDateKeys,
   tasks,
@@ -129,10 +170,8 @@ export function DailySpread({
   onMoveOrCopyTask,
   onMoveOrCopyEntry,
 }: DailySpreadProps) {
-  const [bookMode, setBookMode] = useState<'edit' | 'read'>('edit');
   const [mobilePage, setMobilePage] = useState<'left' | 'right'>('left');
   const [leftTab, setLeftTab] = useState<TaskKind>('task');
-  const [noteFocus, setNoteFocus] = useState<'both' | 'short' | 'deep'>('both');
   const [taskText, setTaskText] = useState('');
   const [timeSlot, setTimeSlot] = useState('');
   const [endTime, setEndTime] = useState('');
@@ -142,7 +181,6 @@ export function DailySpread({
 
   const { pageFlipDir, pageFlipId, triggerPageFlip } = useLiquidSurface();
 
-  const stripKeys = useMemo(() => getISOWeekDates(selectedDateKey), [selectedDateKey]);
   const selectedYear = yearFromDateKey(selectedDateKey);
   const dayOfYear = getDayOfYear(selectedDateKey);
   const totalYearDays = daysInYear(selectedYear);
@@ -164,29 +202,6 @@ export function DailySpread({
     onSelectDateKey(nextDateKey);
   };
 
-  // Keyboard page turning (ArrowLeft / ArrowRight) in Reading Mode or when not typing
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      const isEditable =
-        target &&
-        (target.tagName === 'INPUT' ||
-          target.tagName === 'TEXTAREA' ||
-          target.tagName === 'SELECT' ||
-          target.isContentEditable);
-      if (isEditable) return;
-      if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        flipToDate(shiftDateKey(selectedDateKey, -1));
-      } else if (e.key === 'ArrowRight') {
-        e.preventDefault();
-        flipToDate(shiftDateKey(selectedDateKey, 1));
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  });
-
   const currentTitle = entry?.title ?? '';
   const currentNote = entry?.note ?? '';
   const { shortNote, deepNote } = useMemo(() => parseDailyNote(currentNote), [currentNote]);
@@ -202,16 +217,15 @@ export function DailySpread({
     const el = shortNoteRef.current;
     if (!el) return;
     el.style.height = 'auto';
-    el.style.height = `${Math.max(68, el.scrollHeight)}px`;
-  }, [shortNote, noteFocus, bookMode, mobilePage, selectedDateKey]);
+    el.style.height = `${Math.min(160, Math.max(68, el.scrollHeight))}px`;
+  }, [shortNote, bookMode, mobilePage, selectedDateKey]);
 
   useEffect(() => {
     const el = deepNoteRef.current;
     if (!el) return;
     el.style.height = 'auto';
-    const minH = noteFocus === 'deep' ? 224 : 156;
-    el.style.height = `${Math.max(minH, el.scrollHeight)}px`;
-  }, [deepNote, noteFocus, bookMode, mobilePage, selectedDateKey]);
+    el.style.height = `${Math.min(320, Math.max(156, el.scrollHeight))}px`;
+  }, [deepNote, bookMode, mobilePage, selectedDateKey]);
 
   const moodMeta = MOOD_OPTIONS.find((m) => m.id === currentMood) || MOOD_OPTIONS[2];
   const weatherMeta = WEATHER_OPTIONS.find((w) => w.id === currentWeather) || WEATHER_OPTIONS[0];
@@ -279,122 +293,7 @@ export function DailySpread({
       : 'animate-page-in';
 
   return (
-    <section aria-label="Daily planner book spread" className="w-full">
-      {/* Compact control bar: Prev/Today/Next + Edit/Read toggle + Monday-start week strip */}
-      <div className="mb-2.5 sm:mb-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => flipToDate(shiftDateKey(selectedDateKey, -1))}
-            aria-label="Previous day"
-            className="w-9 h-9 rounded-xl bg-white border border-[#E5DAE2] flex items-center justify-center text-[#5A4B60] hover:text-[#2D2430] hover:bg-[#F7F1F5] transition-colors shrink-0"
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => flipToDate(todayKey())}
-            className="px-3 h-9 rounded-xl bg-white border border-[#E5DAE2] text-xs font-medium text-[#2D2430] hover:bg-[#F7F1F5] transition-colors whitespace-nowrap shrink-0"
-          >
-            Today
-          </button>
-          <button
-            type="button"
-            onClick={() => flipToDate(shiftDateKey(selectedDateKey, 1))}
-            aria-label="Next day"
-            className="w-9 h-9 rounded-xl bg-white border border-[#E5DAE2] flex items-center justify-center text-[#5A4B60] hover:text-[#2D2430] hover:bg-[#F7F1F5] transition-colors shrink-0"
-          >
-            <ChevronRight className="w-4 h-4" />
-          </button>
-
-          {/* Edit vs Reader spread toggle */}
-          <div
-            role="group"
-            aria-label="Book spread mode"
-            className="ml-1 inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-white border border-[#E5DAE2]"
-          >
-            <button
-              type="button"
-              onClick={() => setBookMode('edit')}
-              className="inline-flex items-center gap-1.5 px-3 h-8 rounded-lg text-xs font-medium transition-colors whitespace-nowrap"
-              style={
-                bookMode === 'edit'
-                  ? { backgroundColor: softColor, color: '#2D2430' }
-                  : { color: '#6C5E70' }
-              }
-            >
-              <PencilLine className="w-3.5 h-3.5" />
-              Edit
-            </button>
-            <button
-              type="button"
-              onClick={() => setBookMode('read')}
-              className="inline-flex items-center gap-1.5 px-3 h-8 rounded-lg text-xs font-medium transition-colors whitespace-nowrap"
-              style={
-                bookMode === 'read'
-                  ? { backgroundColor: softColor, color: '#2D2430' }
-                  : { color: '#6C5E70' }
-              }
-            >
-              <BookOpen className="w-3.5 h-3.5" />
-              Read
-            </button>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-          {stripKeys.map((key) => {
-            const active = key === selectedDateKey;
-            const hasEntry = allEntryDateKeys.has(key);
-            const isToday = key === todayKey();
-            return (
-              <button
-                key={key}
-                type="button"
-                onClick={() => flipToDate(key)}
-                className="flex flex-col items-center justify-center min-w-[44px] h-[48px] rounded-2xl border text-center transition-all shrink-0"
-                style={
-                  active
-                    ? {
-                        backgroundColor: accentColor,
-                        borderColor: accentColor,
-                        color: '#FFFFFF',
-                      }
-                    : {
-                        backgroundColor: isToday ? softColor : '#FFFFFF',
-                        borderColor: isToday ? `${accentColor}40` : '#E5DAE2',
-                        color: '#2D2430',
-                      }
-                }
-              >
-                <span
-                  className={`text-[10px] font-medium ${
-                    active ? 'text-white/85' : 'text-[#6C5E70]'
-                  }`}
-                >
-                  {formatWeekdayShort(key)}
-                </span>
-                <span className="font-mono-num text-xs font-medium leading-tight">
-                  {formatDayNumber(key)}
-                </span>
-                <span
-                  className="w-1 h-1 rounded-full mt-0.5"
-                  style={{
-                    backgroundColor: active
-                      ? hasEntry
-                        ? '#FFFFFF'
-                        : 'transparent'
-                      : hasEntry
-                      ? accentColor
-                      : 'transparent',
-                  }}
-                />
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
+    <section aria-label="Daily planner book spread" className="mx-auto w-full max-w-[1180px]">
       {/* Mobile / Tablet pocket-diary page switcher (desktop shows both pages side-by-side) */}
       <div className="lg:hidden mb-2 flex items-center gap-1 p-1 rounded-2xl bg-white/95 border border-[#E5DAE2]">
         <button
@@ -405,7 +304,7 @@ export function DailySpread({
           style={
             mobilePage === 'left'
               ? { backgroundColor: softColor, color: '#2D2430' }
-              : { color: '#6C5E70' }
+              : { color: '#5E564E' }
           }
         >
           Left · Plan ({dayTasks.length})
@@ -418,7 +317,7 @@ export function DailySpread({
           style={
             mobilePage === 'right'
               ? { backgroundColor: softColor, color: '#2D2430' }
-              : { color: '#6C5E70' }
+              : { color: '#5E564E' }
           }
         >
           Right · Notes {shortNote || deepNote ? '· •' : ''}
@@ -443,11 +342,11 @@ export function DailySpread({
         onTurnPrev={() => flipToDate(prevDateKey)}
         onTurnNext={() => flipToDate(nextDateKey)}
       >
-        <div className={`relative rounded-[22px] sm:rounded-[28px] overflow-hidden ${flipClass}`}>
+        <div className={`relative h-full rounded-[14px] overflow-hidden ${flipClass}`}>
           {/* Seasonal watercolor wash & dynamic weather particles along the top of the open spread */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-28 sm:h-32 rounded-t-[22px] sm:rounded-t-[28px] overflow-hidden z-0"
+            className="pointer-events-none absolute inset-x-0 top-0 h-20 rounded-t-[14px] overflow-hidden z-0"
             style={{ background: masthead.washGradient }}
           >
             <WeatherParticleLayer
@@ -485,15 +384,16 @@ export function DailySpread({
 
           {bookMode === 'read' ? (
             /* ================= READER SPREAD MODE ================= */
-            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 rounded-[22px] sm:rounded-[28px]">
+            <div className="relative z-10 grid h-full grid-cols-1 lg:grid-cols-2">
               {/* LEFT READER PAGE: Date Masthead, Marginalia, Clean Agenda & Tasks */}
               <div
-                className={`p-5 sm:p-7 lg:p-8 lg:pr-11 rounded-[22px] lg:rounded-r-none lg:rounded-l-[28px] flex-col justify-between gap-6 paper-dotgrid ${
+                data-book-scroll="true"
+                className={`min-h-0 p-3.5 sm:p-4 ps-6 pe-6 book-page-face lg:pr-10 rounded-[14px] lg:rounded-r-none lg:rounded-l-[14px] flex-col justify-between gap-3 paper-dotgrid ${
                   mobilePage === 'left' ? 'flex' : 'hidden lg:flex'
                 }`}
               >
                 <div>
-                  <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono-num text-[#6C5E70] tracking-wide mb-2">
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono-num text-[#5E564E] tracking-wide mb-2">
                     <span>{masthead.code} · {masthead.numeral}</span>
                     <span aria-hidden="true">/</span>
                     <span>{masthead.seasonLabel}</span>
@@ -502,13 +402,13 @@ export function DailySpread({
                   </div>
 
                   <h1
-                    className={`font-display text-3xl sm:text-[34px] leading-tight text-[#2D2430] text-balance ${masthead.titleClass}`}
+                    className={`font-display text-2xl leading-tight text-[#2D2430] text-balance ${masthead.titleClass}`}
                   >
                     {formatLongDate(selectedDateKey)}
                   </h1>
 
                   {/* Subtle Reader marginalia strip */}
-                  <div className="mt-4 pt-4 border-t border-[#ECE2EA] grid grid-cols-2 gap-4 text-xs text-[#6C5E70]">
+                  <div className="mt-3 pt-3 border-t border-[#ECE2EA] grid grid-cols-2 gap-3 text-xs text-[#5E564E]">
                     <div>
                       <span className="block text-[10px] font-mono-num text-[#8C7C92]">
                         ATMOSPHERE
@@ -529,14 +429,14 @@ export function DailySpread({
 
                   {/* Schedule timeline read-only */}
                   {daySchedule.length > 0 && (
-                    <div className="mt-7">
+                    <div className="mt-4">
                       <p className="text-[11px] font-mono-num text-[#8C7C92] mb-2.5">
                         Daily schedule
                       </p>
-                      <ul className="space-y-2.5">
+                      <ul className="space-y-1.5">
                         {daySchedule.map((item) => (
                           <li key={item.id} className="flex items-baseline gap-3 text-sm">
-                            <span className="font-mono-num text-xs text-[#6C5E70] w-24 shrink-0">
+                            <span className="font-mono-num text-xs text-[#5E564E] w-24 shrink-0">
                               {item.timeSlot
                                 ? item.endTime
                                   ? `${item.timeSlot}–${item.endTime}`
@@ -559,7 +459,7 @@ export function DailySpread({
                   )}
 
                   {/* Tasks read-only */}
-                  <div className="mt-7">
+                  <div className="mt-4">
                     <p className="text-[11px] font-mono-num text-[#8C7C92] mb-2.5">
                       Notes &amp; to-dos · {completedCount}/{dayTasks.length}
                     </p>
@@ -568,9 +468,9 @@ export function DailySpread({
                         An open, unhurried page.
                       </p>
                     ) : (
-                      <ul className="space-y-2.5">
+                      <ul className="space-y-1.5">
                         {dayTasks.map((task) => (
-                          <li key={task.id} className="flex items-start gap-2.5 text-sm">
+                          <li key={task.id} className="flex items-start gap-2.5 text-xs">
                             <span
                               className="mt-1.5 w-2 h-2 rounded-full shrink-0"
                               style={{
@@ -602,7 +502,7 @@ export function DailySpread({
                 </div>
 
                 {/* Left folio footer + quiet marginalia */}
-                <div className="pt-5 border-t border-[#EFE7EE] flex items-center justify-between text-[11px] font-mono-num text-[#8A7B90]">
+                <div className="pt-3 border-t border-[#EFE7EE] flex items-center justify-between text-[10px] font-mono-num text-[#8A7B90]">
                   <span>p. {dayOfYear}a · {formatShortDate(selectedDateKey)}</span>
                   <span>Use ← / → keys to turn</span>
                 </div>
@@ -610,7 +510,8 @@ export function DailySpread({
 
               {/* RIGHT READER PAGE: Storybook Journal Spread & Bunny Illustration */}
               <div
-                className={`p-5 sm:p-7 lg:p-8 lg:pl-11 rounded-[22px] lg:rounded-l-none lg:rounded-r-[28px] bg-white flex-col justify-between gap-6 ${
+                data-book-scroll="true"
+                className={`min-h-0 p-3.5 sm:p-4 ps-6 pe-6 book-page-face lg:pl-10 rounded-[14px] lg:rounded-l-none lg:rounded-r-[14px] bg-white flex-col justify-between gap-3 ${
                   mobilePage === 'right' ? 'flex' : 'hidden lg:flex'
                 }`}
               >
@@ -621,20 +522,20 @@ export function DailySpread({
                     </span>
                     <button
                       type="button"
-                      onClick={() => setBookMode('edit')}
-                      className="text-xs font-medium text-[#6C5E70] hover:text-[#2D2430] underline underline-offset-4"
+                      onClick={() => onBookModeChange('edit')}
+                      className="text-xs font-medium text-[#5E564E] hover:text-[#2D2430] underline underline-offset-4"
                     >
                       Edit page
                     </button>
                   </div>
 
-                  <h2 className="font-display text-2xl sm:text-3xl italic font-normal text-[#2D2430] leading-snug text-balance">
+                  <h2 className="font-display text-xl sm:text-2xl italic font-normal text-[#2D2430] leading-snug text-balance">
                     {currentTitle || 'Untitled page'}
                   </h2>
 
                   {shortNote && (
                     <div
-                      className="mt-5 px-4 py-3 rounded-2xl border border-[#EFE6EC]"
+                      className="mt-3 px-3 py-2 rounded-xl border border-[#EFE6EC]"
                       style={{ backgroundColor: softColor }}
                     >
                       <p className="text-[10px] font-mono-num uppercase tracking-wider text-[#7D6C7C] mb-1">
@@ -646,7 +547,7 @@ export function DailySpread({
                     </div>
                   )}
 
-                  <div className="mt-5 paper-ruled min-h-[172px] py-1">
+                  <div className="mt-3 paper-ruled min-h-[120px] py-1">
                     {deepNote ? (
                       <p className="text-[15px] leading-[32px] text-[#2D2430] whitespace-pre-wrap">
                         {deepNote}
@@ -670,14 +571,14 @@ export function DailySpread({
                   )}
                 </div>
 
-                <div className="pt-4 border-t border-[#EFE7EE] flex items-end justify-between gap-4">
+                <div className="pt-2 border-t border-[#EFE7EE] flex items-end justify-between gap-2">
                   <div className="text-[11px] font-mono-num text-[#8A7B90]">
                     <p>{stickerMeta.label}</p>
                     <p className="mt-0.5">p. {dayOfYear}b · {selectedYear}</p>
                   </div>
 
                   {stickerMeta.src && (
-                    <div className="w-36 h-36 sm:w-40 sm:h-40 shrink-0 rounded-2xl overflow-hidden bg-white">
+                    <div className="w-16 h-16 shrink-0 rounded-xl overflow-hidden bg-white">
                       <img
                         src={stickerMeta.src}
                         alt={`${stickerMeta.label} bunny watercolor illustration`}
@@ -691,15 +592,16 @@ export function DailySpread({
             </div>
           ) : (
             /* ================= EDIT SPREAD MODE ================= */
-            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 rounded-[22px] sm:rounded-[28px]">
+            <div className="relative z-10 grid h-full grid-cols-1 lg:grid-cols-2">
               {/* LEFT PAGE: Day-of-Year + Tasks / Daily Schedule */}
               <div
-                className={`p-4 sm:p-6 lg:p-6 lg:pr-10 rounded-[22px] lg:rounded-r-none lg:rounded-l-[28px] flex-col justify-between gap-5 paper-dotgrid ${
+                data-book-scroll="true"
+                className={`min-h-0 p-3 sm:p-4 ps-6 pe-6 book-page-face lg:pr-9 rounded-[14px] lg:rounded-r-none lg:rounded-l-[14px] flex-col justify-between gap-3 paper-dotgrid ${
                   mobilePage === 'left' ? 'flex' : 'hidden lg:flex'
                 }`}
               >
                 <div>
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#6C5E70] mb-1.5">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#5E564E] mb-1.5">
                     <span>{relativeDayLabel(selectedDateKey)}</span>
                     <span aria-hidden="true">·</span>
                     <span className="font-mono-num">
@@ -721,7 +623,7 @@ export function DailySpread({
                     {formatLongDate(selectedDateKey)}
                   </h1>
 
-                  <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#6C5E70]">
+                  <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#5E564E]">
                     <span className="font-mono-num">
                       {completedCount}/{dayTasks.length} tasks done
                     </span>
@@ -732,14 +634,14 @@ export function DailySpread({
                   </div>
 
                   {/* Tasks vs Daily Schedule segmented switch */}
-                  <div className="mt-5 flex items-center gap-1 p-1 rounded-xl bg-[#F4EDF2] w-fit">
+                  <div className="mt-3 flex items-center gap-1 p-1 rounded-xl bg-[#F4EDF2] w-fit">
                     <button
                       type="button"
                       onClick={() => setLeftTab('task')}
                       className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
                         leftTab === 'task'
                           ? 'bg-white text-[#2D2430] shadow-xs'
-                          : 'text-[#6C5E70] hover:text-[#2D2430]'
+                          : 'text-[#5E564E] hover:text-[#2D2430]'
                       }`}
                     >
                       Tasks ({dayTasks.length})
@@ -750,7 +652,7 @@ export function DailySpread({
                       className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
                         leftTab === 'schedule'
                           ? 'bg-white text-[#2D2430] shadow-xs'
-                          : 'text-[#6C5E70] hover:text-[#2D2430]'
+                          : 'text-[#5E564E] hover:text-[#2D2430]'
                       }`}
                     >
                       Schedule ({daySchedule.length})
@@ -760,7 +662,7 @@ export function DailySpread({
                   {/* Inline quick-add form — fixed unclipped Time (optional) width */}
                   <form
                     onSubmit={handleTaskSubmit}
-                    className="mt-4 pt-4 border-t border-[#ECE2EA] flex flex-col gap-2.5"
+                    className="mt-3 pt-3 border-t border-[#ECE2EA] flex flex-col gap-2"
                   >
                     <div className="flex gap-2">
                       <input
@@ -773,11 +675,11 @@ export function DailySpread({
                             ? 'Add a time block (e.g. Tea & reading)...'
                             : 'Add a plan or little errand...'
                         }
-                        className="flex-1 min-w-0 h-11 px-3.5 rounded-xl bg-white border border-[#DFD2DC] text-sm text-[#2D2430] placeholder:text-[#96889B] focus:border-[#C94C74] focus:outline-none"
+                        className="flex-1 min-w-0 h-9 px-3 rounded-xl bg-white border border-[#DFD2DC] text-xs text-[#2D2430] placeholder:text-[#96889B] focus:border-[#C94C74] focus:outline-none"
                       />
                       <button
                         type="submit"
-                        className="h-11 px-4 rounded-xl text-white text-sm font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-opacity hover:opacity-92"
+                        className="h-9 px-3 rounded-xl text-white text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-opacity hover:opacity-92"
                         style={{ backgroundColor: accentColor }}
                       >
                         <Plus className="w-4 h-4" />
@@ -813,7 +715,7 @@ export function DailySpread({
                             className={`px-2.5 py-1 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 ${
                               priority === p
                                 ? 'bg-white text-[#2D2430] font-medium shadow-xs'
-                                : 'text-[#6C5E70] hover:text-[#2D2430]'
+                                : 'text-[#5E564E] hover:text-[#2D2430]'
                             }`}
                           >
                             {PRIORITY_LABEL[p].text}
@@ -824,10 +726,10 @@ export function DailySpread({
                   </form>
 
                   {/* Active List with Move to... popover */}
-                  <div className="mt-5 divide-y divide-[#EFE7EE]">
+                  <div className="mt-3 divide-y divide-[#EFE7EE]">
                     {activeItems.length === 0 ? (
                       <div className="py-10 text-center">
-                        <p className="text-sm text-[#6C5E70]">
+                        <p className="text-sm text-[#5E564E]">
                           {leftTab === 'schedule'
                             ? 'No time blocks planned yet for this day.'
                             : 'Nothing scheduled yet for this page.'}
@@ -851,7 +753,7 @@ export function DailySpread({
                         return (
                           <div
                             key={task.id}
-                            className="group flex items-start gap-3 py-3 min-h-[52px]"
+                            className="group flex items-start gap-2.5 py-2 min-h-[42px]"
                           >
                             <button
                               type="button"
@@ -861,7 +763,7 @@ export function DailySpread({
                                   ? `Mark "${task.text}" incomplete`
                                   : `Mark "${task.text}" complete`
                               }
-                              className="mt-0.5 w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors"
+                              className="mt-0.5 size-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors"
                               style={
                                 task.completed
                                   ? {
@@ -890,7 +792,7 @@ export function DailySpread({
                               >
                                 {task.text}
                               </button>
-                              <div className="mt-1 flex items-center gap-2 text-xs text-[#6C5E70]">
+                              <div className="mt-1 flex items-center gap-2 text-xs text-[#5E564E]">
                                 {rangeText && (
                                   <>
                                     <span className="inline-flex items-center gap-1 font-mono-num">
@@ -933,14 +835,14 @@ export function DailySpread({
                 </div>
 
                 {/* Bottom hydration log */}
-                <div className="pt-5 border-t border-[#ECE2EA] flex flex-wrap items-center justify-between gap-3">
+                <div className="pt-2 border-t border-[#ECE2EA] flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <p className="text-xs font-medium text-[#2D2430]">Water glasses</p>
-                    <p className="text-xs text-[#6C5E70] font-mono-num">
+                    <p className="text-xs text-[#5E564E] font-mono-num">
                       {currentWater} of {SCHEMA_LIMITS.WATER_MAX} logged
                     </p>
                   </div>
-                  <div className="flex items-center gap-1">
+                  <div className="flex max-w-full flex-wrap items-center justify-end gap-1 sm:gap-2">
                     {Array.from({ length: SCHEMA_LIMITS.WATER_MAX }, (_, idx) => {
                       const cupNum = idx + 1;
                       const filled = cupNum <= currentWater;
@@ -954,14 +856,14 @@ export function DailySpread({
                             })
                           }
                           aria-label={`Set water count to ${cupNum}`}
-                          className="w-8 h-9 rounded-lg flex items-center justify-center transition-transform active:scale-90"
+                          className="size-10 sm:size-11 rounded-lg flex items-center justify-center transition-[transform,background-color,color] duration-200 active:scale-90"
                           style={{
                             backgroundColor: filled ? '#EDF2FA' : 'transparent',
                             color: filled ? '#466AA8' : '#C9BAC7',
                           }}
                         >
                           <Droplets
-                            className="w-4 h-4"
+                            className="w-4 h-4 transition-[fill] duration-200"
                             fill={filled ? '#466AA8' : 'none'}
                             strokeWidth={1.8}
                           />
@@ -974,7 +876,8 @@ export function DailySpread({
 
               {/* RIGHT PAGE: Journal Title, Memory & Move controls, Short + Deep Notes, Gratitude & Bunny Sticker */}
               <div
-                className={`p-4 sm:p-6 lg:p-6 lg:pl-10 rounded-[22px] lg:rounded-l-none lg:rounded-r-[28px] bg-white flex-col justify-between gap-5 ${
+                data-book-scroll="true"
+                className={`min-h-0 p-3.5 sm:p-4 ps-6 pe-6 book-page-face lg:pl-9 rounded-[14px] lg:rounded-l-none lg:rounded-r-[14px] bg-white flex-col justify-between gap-3 ${
                   mobilePage === 'right' ? 'flex' : 'hidden lg:flex'
                 }`}
               >
@@ -1022,7 +925,7 @@ export function DailySpread({
                             : {
                                 backgroundColor: '#FFFFFF',
                                 borderColor: '#E5DAE2',
-                                color: '#6C5E70',
+                                color: '#5E564E',
                               }
                         }
                       >
@@ -1037,9 +940,9 @@ export function DailySpread({
                   </div>
 
                   {/* Mood & weather selectors */}
-                  <div className="mt-4 flex flex-col gap-3">
+                  <div className="mt-3 flex flex-col gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-xs text-[#6C5E70] mr-1">Mood</span>
+                      <span className="text-xs text-[#5E564E] mr-1">Mood</span>
                       {MOOD_OPTIONS.map((m) => {
                         const active = currentMood === m.id;
                         return (
@@ -1050,7 +953,7 @@ export function DailySpread({
                             className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
                               active
                                 ? m.activeBg
-                                : 'bg-white border-[#E5DAE2] text-[#6C5E70] hover:text-[#2D2430]'
+                                : 'bg-white border-[#E5DAE2] text-[#5E564E] hover:text-[#2D2430]'
                             }`}
                           >
                             {m.label}
@@ -1060,7 +963,7 @@ export function DailySpread({
                     </div>
 
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-xs text-[#6C5E70] mr-1">Sky</span>
+                      <span className="text-xs text-[#5E564E] mr-1">Sky</span>
                       {WEATHER_OPTIONS.map((w) => {
                         const Icon = WEATHER_ICONS[w.id];
                         const active = currentWeather === w.id;
@@ -1080,7 +983,7 @@ export function DailySpread({
                                 : {
                                     backgroundColor: '#FFFFFF',
                                     borderColor: '#E5DAE2',
-                                    color: '#6C5E70',
+                                    color: '#5E564E',
                                   }
                             }
                           >
@@ -1092,153 +995,120 @@ export function DailySpread({
                     </div>
                   </div>
 
-                  {/* Short note + Deep note section */}
-                  <div className="mt-4 space-y-3.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs font-medium text-[#2D2430]">
-                        Short &amp; deep notes
-                      </span>
-                      <div
-                        role="group"
-                        aria-label="Journal note view"
-                        className="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-[#FAF5F7] border border-[#E5DAE2]"
-                      >
-                        {(['both', 'short', 'deep'] as const).map((tab) => {
-                          const active = noteFocus === tab;
-                          return (
-                            <button
-                              key={tab}
-                              type="button"
-                              onClick={() => setNoteFocus(tab)}
-                              className="px-2.5 py-0.5 rounded-md text-[11px] font-medium capitalize transition-colors"
-                              style={
-                                active
-                                  ? { backgroundColor: '#FFFFFF', color: '#2D2430', boxShadow: '0 1px 2px rgba(45,36,48,0.08)' }
-                                  : { color: '#6C5E70' }
-                              }
-                            >
-                              {tab === 'both' ? 'Both' : tab === 'short' ? 'Short' : 'Deep'}
-                            </button>
-                          );
-                        })}
+                  {/* Keep quick capture visible; longer reflections stay tucked away until needed. */}
+                  <div className="mt-4 space-y-3">
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <label
+                          htmlFor="daily-short-note-area"
+                          className="text-xs font-medium text-[#2D2430]"
+                        >
+                          Quick Note
+                        </label>
+                        <span className="text-[11px] text-[#5E564E] font-mono-num">
+                          {shortNote.length}/{SHORT_NOTE_MAX}
+                        </span>
                       </div>
+                      <textarea
+                        ref={shortNoteRef}
+                        id="daily-short-note-area"
+                        data-book-scroll
+                        value={shortNote}
+                        maxLength={SHORT_NOTE_MAX}
+                        onChange={(e) =>
+                          onUpsertEntry(
+                            selectedDateKey,
+                            { note: composeDailyNote(e.target.value, deepNote) },
+                            true
+                          )
+                        }
+                        rows={2}
+                        placeholder="Two quick lines summarizing your day or top takeaway..."
+                        className="w-full min-h-[52px] max-h-40 overflow-y-auto overscroll-contain rounded-xl bg-[#FAF5F7] border border-[#E8DDE5] px-3 py-1.5 text-xs leading-relaxed text-[#2D2430] placeholder:text-[#A090A4] resize-none focus:outline-none focus:border-[#C94C74]"
+                      />
                     </div>
 
-                    {noteFocus !== 'deep' && (
-                      <div>
-                        <div className="flex items-center justify-between mb-1">
-                          <label
-                            htmlFor="daily-short-note-area"
-                            className="text-[11px] font-medium text-[#5A4B60]"
-                          >
-                            Short note (quick snapshot)
-                          </label>
-                          <span className="text-[11px] text-[#8A7B90] font-mono-num">
-                            {shortNote.length}/{SHORT_NOTE_MAX}
-                          </span>
-                        </div>
-                        <textarea
-                          ref={shortNoteRef}
-                          id="daily-short-note-area"
-                          value={shortNote}
-                          maxLength={SHORT_NOTE_MAX}
-                          onChange={(e) =>
-                            onUpsertEntry(
-                              selectedDateKey,
-                              { note: composeDailyNote(e.target.value, deepNote) },
-                              true
-                            )
-                          }
-                          rows={2}
-                          placeholder="Two quick lines summarizing your day or top takeaway..."
-                          className="w-full min-h-[68px] overflow-hidden rounded-xl bg-[#FAF5F7] border border-[#E8DDE5] px-3 py-2 text-sm leading-relaxed text-[#2D2430] placeholder:text-[#A090A4] resize-none focus:outline-none focus:border-[#C94C74]"
-                        />
+                    <DisclosureSection title={`Deep Reflection${deepNote ? ' · saved' : ''}`}>
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+                        <label
+                          htmlFor="daily-note-area"
+                          className="text-[11px] font-medium text-[#5A4B60]"
+                        >
+                          Ruled reflection
+                        </label>
+                        <span className="text-[11px] text-[#5E564E] font-mono-num">
+                          {deepNote.length}/{DEEP_NOTE_MAX}
+                        </span>
                       </div>
-                    )}
+                      <textarea
+                        ref={deepNoteRef}
+                        id="daily-note-area"
+                        data-book-scroll
+                        value={deepNote}
+                        maxLength={DEEP_NOTE_MAX}
+                        onChange={(e) =>
+                          onUpsertEntry(
+                            selectedDateKey,
+                            { note: composeDailyNote(shortNote, e.target.value) },
+                            true
+                          )
+                        }
+                        rows={5}
+                        placeholder="Write freely — thoughts, feelings, lessons, tiny wins, or a cherished memory..."
+                        className="w-full min-h-[156px] max-h-80 overflow-y-auto overscroll-contain paper-ruled px-1 py-1 text-[15px] leading-[32px] text-[#2D2430] placeholder:text-[#A090A4] resize-none border-t border-b border-[#EFE7EE] focus:outline-none focus:border-[#D9C7D5]"
+                      />
+                    </DisclosureSection>
 
-                    {noteFocus !== 'short' && (
-                      <div>
-                        <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-                          <label
-                            htmlFor="daily-note-area"
-                            className="text-[11px] font-medium text-[#5A4B60]"
+                    <DisclosureSection title="Prompts">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {DEEP_NOTE_PROMPTS.map((prompt) => (
+                          <button
+                            key={prompt}
+                            type="button"
+                            onClick={() => {
+                              const nextDeep = deepNote.trim()
+                                ? `${deepNote.trimEnd()}\n\n${prompt}\n`
+                                : `${prompt}\n`;
+                              onUpsertEntry(
+                                selectedDateKey,
+                                { note: composeDailyNote(shortNote, nextDeep) },
+                                true
+                              );
+                            }}
+                            className="text-[10.5px] px-2 py-1 rounded-full bg-[#FAF5F7] border border-[#E8DDE5] text-[#5A4B60] hover:text-[#2D2430] hover:bg-[#F3EAF0] transition-colors"
                           >
-                            Deep note (ruled reflection)
-                          </label>
-                          <span className="text-[11px] text-[#8A7B90] font-mono-num">
-                            {deepNote.length}/{DEEP_NOTE_MAX}
-                          </span>
-                        </div>
-
-                        <textarea
-                          ref={deepNoteRef}
-                          id="daily-note-area"
-                          value={deepNote}
-                          maxLength={DEEP_NOTE_MAX}
-                          onChange={(e) =>
-                            onUpsertEntry(
-                              selectedDateKey,
-                              { note: composeDailyNote(shortNote, e.target.value) },
-                              true
-                            )
-                          }
-                          rows={noteFocus === 'deep' ? 7 : 5}
-                          placeholder="Write freely — thoughts, feelings, lessons, tiny wins, or a cherished memory..."
-                          className="w-full min-h-[156px] overflow-hidden paper-ruled px-1 py-1 text-[15px] leading-[32px] text-[#2D2430] placeholder:text-[#A090A4] resize-none border-t border-b border-[#EFE7EE] focus:outline-none focus:border-[#D9C7D5]"
-                        />
-
-                        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                          <span className="text-[10px] text-[#8A7B90]">Prompt:</span>
-                          {DEEP_NOTE_PROMPTS.map((prompt) => (
-                            <button
-                              key={prompt}
-                              type="button"
-                              onClick={() => {
-                                const nextDeep = deepNote.trim()
-                                  ? `${deepNote.trimEnd()}\n\n${prompt}\n`
-                                  : `${prompt}\n`;
-                                onUpsertEntry(
-                                  selectedDateKey,
-                                  { note: composeDailyNote(shortNote, nextDeep) },
-                                  true
-                                );
-                              }}
-                              className="text-[10.5px] px-2 py-0.5 rounded-full bg-[#FAF5F7] border border-[#E8DDE5] text-[#5A4B60] hover:text-[#2D2430] hover:bg-[#F3EAF0] transition-colors"
-                            >
-                              {prompt}
-                            </button>
-                          ))}
-                        </div>
+                            {prompt}
+                          </button>
+                        ))}
                       </div>
-                    )}
-                  </div>
+                    </DisclosureSection>
 
-                  {/* Gratitude line */}
-                  <div className="mt-4">
-                    <label
-                      htmlFor="gratitude-input"
-                      className="block text-xs font-medium text-[#2D2430] mb-1"
-                    >
-                      One small good thing
-                    </label>
-                    <input
-                      id="gratitude-input"
-                      type="text"
-                      value={currentGratitude}
-                      maxLength={SCHEMA_LIMITS.ENTRY_GRATITUDE_MAX}
-                      onChange={(e) =>
-                        onUpsertEntry(selectedDateKey, { gratitude: e.target.value }, true)
-                      }
-                      placeholder="Warm tea, a kind text, fresh breeze..."
-                      className="w-full h-10 px-3 rounded-xl bg-[#FAF5F7] border border-[#E8DDE5] text-sm text-[#2D2430] placeholder:text-[#98899C] focus:outline-none focus:border-[#C94C74]"
-                    />
+                    <DisclosureSection title={`One small good thing${currentGratitude ? ' · saved' : ''}`}>
+                      <label
+                        htmlFor="gratitude-input"
+                        className="sr-only"
+                      >
+                        One small good thing
+                      </label>
+                      <input
+                        id="gratitude-input"
+                        type="text"
+                        value={currentGratitude}
+                        maxLength={SCHEMA_LIMITS.ENTRY_GRATITUDE_MAX}
+                        onChange={(e) =>
+                          onUpsertEntry(selectedDateKey, { gratitude: e.target.value }, true)
+                        }
+                        placeholder="Warm tea, a kind text, fresh breeze..."
+                        className="w-full h-9 px-3 rounded-xl bg-[#FAF5F7] border border-[#E8DDE5] text-xs text-[#2D2430] placeholder:text-[#98899C] focus:outline-none focus:border-[#C94C74]"
+                      />
+                    </DisclosureSection>
                   </div>
                 </div>
 
                 {/* Bunny Watercolor Sticker Spot */}
-                <div className="pt-4 border-t border-[#ECE2EA] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div className="pt-2 border-t border-[#ECE2EA] flex flex-col sm:flex-row sm:items-end justify-between gap-2">
                   <div>
-                    <p className="text-xs font-medium text-[#2D2430] mb-2">Page illustration</p>
+                    <p className="text-[10px] font-medium text-[#2D2430] mb-1">Page illustration</p>
                     <div className="flex flex-wrap items-center gap-1.5">
                       {STICKER_OPTIONS.map((sticker) => {
                         const active = currentSticker === sticker.id;
@@ -1249,7 +1119,7 @@ export function DailySpread({
                             onClick={() =>
                               onUpsertEntry(selectedDateKey, { sticker: sticker.id })
                             }
-                            className="px-2.5 py-1.5 text-xs rounded-lg border transition-colors whitespace-nowrap shrink-0"
+                            className="px-2 py-1 text-[10px] rounded-lg border transition-colors whitespace-nowrap shrink-0"
                             style={
                               active
                                 ? {
@@ -1261,7 +1131,7 @@ export function DailySpread({
                                 : {
                                     backgroundColor: '#FFFFFF',
                                     borderColor: '#E5DAE2',
-                                    color: '#6C5E70',
+                                    color: '#5E564E',
                                   }
                             }
                           >
@@ -1275,7 +1145,7 @@ export function DailySpread({
                   {stickerMeta.src ? (
                     <div
                       data-liquid="true"
-                      className="w-32 h-32 sm:w-36 sm:h-36 shrink-0 self-end rounded-2xl overflow-hidden flex items-center justify-center bg-[#FFFFFF]"
+                      className="w-16 h-16 shrink-0 self-end rounded-xl overflow-hidden flex items-center justify-center bg-[#FFFFFF]"
                     >
                       <img
                         src={stickerMeta.src}

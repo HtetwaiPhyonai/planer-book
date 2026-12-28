@@ -72,7 +72,7 @@ export function WeatherParticleLayer({
   if (!animated) return null;
 
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden z-20">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden z-0">
       {/* Warm sunlight diagonal glow sweep for summer & morning dew */}
       {(particleType === 'sunbeams' || particleType === 'dew') && (
         <div
@@ -271,7 +271,7 @@ export function PaperCutPoster({
             style={{ background: masthead.mastheadGradient }}
           >
             <span className="font-display text-xl text-[#2D2430]">{masthead.name}</span>
-            <span className="text-xs text-[#6C5E70] mt-1">{masthead.weatherLabel}</span>
+            <span className="text-xs text-[#5E564E] mt-1">{masthead.weatherLabel}</span>
           </div>
         ) : (
           <img

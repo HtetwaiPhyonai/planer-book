@@ -48,7 +48,7 @@ export class ErrorBoundary extends React.Component<
             <h1 className="font-display text-2xl font-medium text-[#2D2430] mb-3">
               Oops, a page got stuck
             </h1>
-            <p className="text-sm text-[#6C5E70] leading-relaxed mb-6 break-words">
+            <p className="text-sm text-[#5E564E] leading-relaxed mb-6 break-words">
               {friendlyMessage}
             </p>
             <button
