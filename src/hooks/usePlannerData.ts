@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   User,
+  browserLocalPersistence,
+  browserSessionPersistence,
   createUserWithEmailAndPassword,
   onAuthStateChanged,
   reload,
   sendEmailVerification,
   sendPasswordResetEmail,
+  setPersistence,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
@@ -67,6 +70,7 @@ import { getISOWeekKey, todayKey } from '../lib/dates';
 const LOCAL_STORAGE_KEY = 'mochi-bunny-planner-v2';
 const LEGACY_LOCAL_STORAGE_KEY = 'mochi-bunny-planner-v1';
 const IMPORT_DISMISSED_KEY = 'mochi-bunny-import-dismissed';
+const DEMO_MODE_KEY = 'mochi-bunny-demo-mode';
 
 interface LocalSnapshot {
   profile: UserProfile;
@@ -91,6 +95,7 @@ function normalizeEntry(raw: Partial<PlannerEntry> & { id: string; ownerId: stri
     sticker: raw.sticker || 'tea',
     waterCups: typeof raw.waterCups === 'number' ? raw.waterCups : 0,
     isMemory: Boolean(raw.isMemory),
+    placedStickers: Array.isArray(raw.placedStickers) ? raw.placedStickers : [],
   };
 }
 
@@ -250,6 +255,13 @@ export function usePlannerData() {
       return false;
     }
   });
+  const [isDemoMode, setIsDemoMode] = useState(() => {
+    try {
+      return sessionStorage.getItem(DEMO_MODE_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
 
   const initialLocal = useRef<LocalSnapshot>(loadLocalSnapshot());
   const [profile, setProfile] = useState<UserProfile>(initialLocal.current.profile);
@@ -331,7 +343,14 @@ export function usePlannerData() {
       setEmailVerifiedFlag(Boolean(nextUser?.emailVerified));
       setAuthReady(true);
       setSyncError(null);
-      if (!nextUser) {
+      if (nextUser) {
+        setIsDemoMode(false);
+        try {
+          sessionStorage.removeItem(DEMO_MODE_KEY);
+        } catch {
+          // Ignore
+        }
+      } else {
         const local = loadLocalSnapshot();
         setProfile(local.profile);
         setEntries(local.entries);
@@ -587,12 +606,50 @@ export function usePlannerData() {
     }
   };
 
-  const signInWithGoogle = useCallback(async (): Promise<boolean> => {
+  const applyAuthPersistence = async (rememberMe: boolean) => {
+    try {
+      await setPersistence(
+        auth,
+        rememberMe ? browserLocalPersistence : browserSessionPersistence
+      );
+    } catch {
+      // Fallback gracefully in restricted iframe browsers
+    }
+  };
+
+  const enterDemoMode = useCallback(() => {
+    setAuthError(null);
+    setIsDemoMode(true);
+    try {
+      sessionStorage.setItem(DEMO_MODE_KEY, 'true');
+    } catch {
+      // Ignore
+    }
+  }, []);
+
+  const exitDemoMode = useCallback(() => {
+    setAuthError(null);
+    setIsDemoMode(false);
+    try {
+      sessionStorage.removeItem(DEMO_MODE_KEY);
+    } catch {
+      // Ignore
+    }
+  }, []);
+
+  const signInWithGoogle = useCallback(async (rememberMe = true): Promise<boolean> => {
     setAuthBusy(true);
     setSyncError(null);
     setAuthError(null);
     try {
+      await applyAuthPersistence(rememberMe);
       await signInWithPopup(auth, googleProvider);
+      setIsDemoMode(false);
+      try {
+        sessionStorage.removeItem(DEMO_MODE_KEY);
+      } catch {
+        // Ignore
+      }
       resetImportDismissed();
       return true;
     } catch (err) {
@@ -604,22 +661,32 @@ export function usePlannerData() {
     }
   }, []);
 
-  const signInWithEmail = useCallback(async (email: string, password: string): Promise<boolean> => {
-    setAuthBusy(true);
-    setSyncError(null);
-    setAuthError(null);
-    try {
-      await signInWithEmailAndPassword(auth, email.trim(), password);
-      resetImportDismissed();
-      return true;
-    } catch (err) {
-      const friendly = mapAuthErrorMessage(err);
-      if (friendly) setAuthError(friendly);
-      return false;
-    } finally {
-      setAuthBusy(false);
-    }
-  }, []);
+  const signInWithEmail = useCallback(
+    async (email: string, password: string, rememberMe = true): Promise<boolean> => {
+      setAuthBusy(true);
+      setSyncError(null);
+      setAuthError(null);
+      try {
+        await applyAuthPersistence(rememberMe);
+        await signInWithEmailAndPassword(auth, email.trim(), password);
+        setIsDemoMode(false);
+        try {
+          sessionStorage.removeItem(DEMO_MODE_KEY);
+        } catch {
+          // Ignore
+        }
+        resetImportDismissed();
+        return true;
+      } catch (err) {
+        const friendly = mapAuthErrorMessage(err);
+        if (friendly) setAuthError(friendly);
+        return false;
+      } finally {
+        setAuthBusy(false);
+      }
+    },
+    []
+  );
 
   const registerWithEmail = useCallback(
     async (displayName: string, email: string, password: string): Promise<boolean> => {
@@ -890,7 +957,7 @@ export function usePlannerData() {
       patch: Partial<
         Pick<
           PlannerEntry,
-          'title' | 'mood' | 'weather' | 'note' | 'gratitude' | 'sticker' | 'waterCups' | 'isMemory'
+          'title' | 'mood' | 'weather' | 'note' | 'gratitude' | 'sticker' | 'waterCups' | 'isMemory' | 'placedStickers'
         >
       >,
       debounce = false
@@ -921,6 +988,10 @@ export function usePlannerData() {
           Math.max(0, Math.round(patch.waterCups ?? existingEntry?.waterCups ?? 0))
         ),
         isMemory: patch.isMemory !== undefined ? patch.isMemory : Boolean(existingEntry?.isMemory),
+        placedStickers:
+          patch.placedStickers !== undefined
+            ? patch.placedStickers
+            : existingEntry?.placedStickers || [],
       };
 
       setEntries((prev) => {
@@ -953,6 +1024,7 @@ export function usePlannerData() {
               sticker: merged.sticker,
               waterCups: merged.waterCups,
               isMemory: merged.isMemory,
+              placedStickers: merged.placedStickers || [],
               updatedAt: serverTimestamp(),
             });
           } else {
@@ -967,6 +1039,7 @@ export function usePlannerData() {
               sticker: merged.sticker,
               waterCups: merged.waterCups,
               isMemory: merged.isMemory,
+              placedStickers: merged.placedStickers || [],
               createdAt: serverTimestamp(),
               updatedAt: serverTimestamp(),
             });
@@ -2045,6 +2118,7 @@ export function usePlannerData() {
     savingLabel,
     isOnline,
     isSignedIn,
+    isDemoMode,
     showImportBanner,
     profile,
     entries,
@@ -2052,6 +2126,8 @@ export function usePlannerData() {
     habits,
     weeklyPlans,
     goals,
+    enterDemoMode,
+    exitDemoMode,
     signInWithGoogle,
     signInWithEmail,
     registerWithEmail,

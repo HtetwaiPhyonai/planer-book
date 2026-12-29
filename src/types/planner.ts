@@ -103,6 +103,7 @@ export interface PlannerEntry {
   sticker: StickerType;
   waterCups: number;
   isMemory: boolean;
+  placedStickers?: Array<{ id: string; src: string; title: string }>;
   createdAt?: unknown;
   updatedAt?: unknown;
 }

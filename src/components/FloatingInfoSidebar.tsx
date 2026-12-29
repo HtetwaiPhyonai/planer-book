@@ -20,6 +20,7 @@ import {
 } from '../types/planner';
 import { formatMediumDate } from '../lib/dates';
 import { getAgeFromDob } from '../lib/profileHelpers';
+import { AmbientSoundPlayer } from './AmbientSoundPlayer';
 
 interface FloatingInfoSidebarProps {
   profile: UserProfile;
@@ -27,6 +28,7 @@ interface FloatingInfoSidebarProps {
   userEmail?: string | null;
   userPhotoUrl?: string | null;
   isSignedIn: boolean;
+  isDemoMode?: boolean;
   isOnline: boolean;
   loadingCloud: boolean;
   authBusy: boolean;
@@ -48,6 +50,7 @@ export function FloatingInfoSidebar({
   userEmail,
   userPhotoUrl,
   isSignedIn,
+  isDemoMode = false,
   isOnline,
   loadingCloud,
   authBusy,
@@ -77,6 +80,8 @@ export function FloatingInfoSidebar({
     ? loadingCloud
       ? 'Syncing pages...'
       : 'Cloud sync active'
+    : isDemoMode
+    ? 'Demo Mode · local preview'
     : 'Local preview';
 
   return (
@@ -95,11 +100,11 @@ export function FloatingInfoSidebar({
       <div className="p-4 sm:p-5 space-y-4">
         <div className="pb-3 border-b border-[#EFE7EE]">
           <div className="min-w-0">
-            <p className="font-mono-num text-[10px] uppercase tracking-[0.16em] text-[#84748A]">
+            <p className="text-[11px] font-medium tracking-wide text-[#84748A]">
               Info &amp; Settings
             </p>
             <h2 className="font-display text-lg font-medium text-[#2D2430] leading-tight truncate mt-0.5">
-              {profile.plannerTitle || 'Mochi Bunny'}
+              {profile.plannerTitle || 'Mochi Bunny Planner'}
             </h2>
           </div>
 
@@ -144,7 +149,7 @@ export function FloatingInfoSidebar({
               type="button"
               disabled={authBusy}
               onClick={() => onOpenAccount('signin')}
-              className="w-full h-8 rounded-xl border border-[#DFD2DC] bg-white text-xs font-medium text-[#2D2430] hover:bg-[#F6EEF3] transition-colors inline-flex items-center justify-center gap-1.5 disabled:opacity-60"
+              className="w-full h-9 rounded-xl border border-[#DFD2DC] bg-white text-xs font-medium text-[#2D2430] hover:bg-[#F6EEF3] hover:border-[#CFB8C8] active:scale-[0.98] transition-all inline-flex items-center justify-center gap-1.5 disabled:opacity-60"
             >
               <UserCircle2 className="w-3.5 h-3.5" style={{ color: accentColor }} />
               Manage account
@@ -155,7 +160,7 @@ export function FloatingInfoSidebar({
                 type="button"
                 disabled={authBusy}
                 onClick={() => onOpenAccount('signin')}
-                className="h-8 rounded-xl border border-[#DFD2DC] bg-white text-xs font-medium text-[#2D2430] hover:bg-[#F6EEF3] transition-colors disabled:opacity-60"
+                className="h-9 rounded-xl border border-[#DFD2DC] bg-white text-xs font-medium text-[#2D2430] hover:bg-[#F6EEF3] hover:border-[#CFB8C8] active:scale-[0.98] transition-all disabled:opacity-60"
               >
                 Sign in
               </button>
@@ -163,7 +168,7 @@ export function FloatingInfoSidebar({
                 type="button"
                 disabled={authBusy}
                 onClick={() => onOpenAccount('register')}
-                className="h-8 rounded-xl text-xs font-medium text-white transition-opacity hover:opacity-92 disabled:opacity-60"
+                className="h-9 rounded-xl text-xs font-medium text-white transition-all hover:opacity-92 hover:-translate-y-[0.5px] active:translate-y-0 active:scale-[0.98] disabled:opacity-60"
                 style={{ backgroundColor: accentColor }}
               >
                 Register
@@ -193,7 +198,7 @@ export function FloatingInfoSidebar({
         {/* Personal Card Peek */}
         <div className="space-y-2 pt-3 border-t border-[#EFE7EE]">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono-num text-[10px] uppercase tracking-[0.14em] text-[#7A6B7F]">
+            <span className="text-[11px] font-medium text-[#7A6B7F]">
               Personal info
             </span>
             <button
@@ -253,7 +258,7 @@ export function FloatingInfoSidebar({
 
         {/* Cover Cloth Theme Selector */}
         <div className="space-y-2 pt-3 border-t border-[#EFE7EE]">
-          <span className="block font-mono-num text-[10px] uppercase tracking-[0.14em] text-[#7A6B7F]">
+          <span className="block text-[11px] font-medium text-[#7A6B7F]">
             Diary cover
           </span>
           <div className="grid grid-cols-2 gap-1.5">
@@ -265,7 +270,7 @@ export function FloatingInfoSidebar({
                   type="button"
                   onClick={() => onUpdatePrefs({ coverTheme: theme.id as CoverTheme })}
                   aria-pressed={active}
-                  className="flex items-center gap-2 px-2.5 h-8 rounded-xl border text-[11px] font-medium transition-all text-left min-w-0"
+                  className="flex items-center gap-2 px-2.5 h-9 rounded-xl border text-[11px] font-medium transition-all text-left min-w-0 hover:-translate-y-[0.5px] hover:shadow-xs active:translate-y-0"
                   style={
                     active
                       ? {
@@ -295,7 +300,7 @@ export function FloatingInfoSidebar({
         <div className="space-y-2 pt-3 border-t border-[#EFE7EE]">
           <div className="flex items-center gap-1.5">
             <Sparkles className="w-3 h-3" style={{ color: accentColor }} />
-            <span className="font-mono-num text-[10px] uppercase tracking-[0.14em] text-[#7A6B7F]">
+            <span className="text-[11px] font-medium text-[#7A6B7F]">
               Cursor effect
             </span>
           </div>
@@ -307,7 +312,7 @@ export function FloatingInfoSidebar({
                   key={opt.id}
                   type="button"
                   onClick={() => onUpdatePrefs({ cursorStyle: opt.id as CursorStyle })}
-                  className="h-7 rounded-lg text-[10.5px] font-medium transition-colors whitespace-nowrap"
+                  className="h-8 rounded-lg text-[10.5px] font-medium transition-all whitespace-nowrap hover:text-[#2D2430] hover:bg-white/60"
                   style={
                     active
                       ? {
@@ -325,12 +330,17 @@ export function FloatingInfoSidebar({
           </div>
         </div>
 
+        {/* Ambient Sound Player */}
+        <div className="pt-3 border-t border-[#EFE7EE]">
+          <AmbientSoundPlayer accentColor={accentColor} softColor={softColor} compact />
+        </div>
+
         {/* Quick Links */}
         <div className="space-y-1.5 pt-3 border-t border-[#EFE7EE]">
           <button
             type="button"
             onClick={() => onSelectView('memories')}
-            className="w-full h-9 px-3 rounded-xl border text-xs font-medium flex items-center gap-2 transition-colors"
+            className="w-full h-9 px-3 rounded-xl border text-xs font-medium flex items-center gap-2 transition-all hover:bg-[#FAF5F7] hover:shadow-xs active:scale-[0.98]"
             style={
               activeView === 'memories'
                 ? { backgroundColor: softColor, borderColor: accentColor, color: '#2D2430' }
@@ -338,13 +348,13 @@ export function FloatingInfoSidebar({
             }
           >
             <Bookmark className="w-3.5 h-3.5 shrink-0" style={{ color: accentColor }} />
-            Memories &amp; Recent
+            Memories &amp; recent
           </button>
 
           <button
             type="button"
             onClick={() => onSelectView('settings')}
-            className="w-full h-9 px-3 rounded-xl border text-xs font-medium flex items-center gap-2 transition-colors"
+            className="w-full h-9 px-3 rounded-xl border text-xs font-medium flex items-center gap-2 transition-all hover:bg-[#FAF5F7] hover:shadow-xs active:scale-[0.98]"
             style={
               activeView === 'settings'
                 ? { backgroundColor: softColor, borderColor: accentColor, color: '#2D2430' }
@@ -359,7 +369,7 @@ export function FloatingInfoSidebar({
             <button
               type="button"
               onClick={() => onSelectView('today')}
-              className="w-full h-9 px-3 rounded-xl border border-[#E5DAE2] bg-[#FAF5F7] text-xs font-medium text-[#2D2430] flex items-center gap-2 hover:bg-[#F2E8EE] transition-colors"
+              className="w-full h-9 px-3 rounded-xl border border-[#E5DAE2] bg-[#FAF5F7] text-xs font-medium text-[#2D2430] flex items-center gap-2 hover:bg-[#F2E8EE] hover:border-[#D4BECC] active:scale-[0.98] transition-all"
             >
               <BookOpen className="w-3.5 h-3.5 shrink-0" style={{ color: accentColor }} />
               Back to today&apos;s book

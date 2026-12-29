@@ -14,6 +14,8 @@ import { RecentPagesView } from './components/RecentPagesView';
 import { BookSettingsView } from './components/BookSettingsView';
 import { UndoToast } from './components/UndoToast';
 import { AccountModal, AccountModalTab } from './components/AccountModal';
+import { AuthPortal } from './components/auth/AuthPortal';
+import { AuthScreen } from './components/auth/types';
 import { FloatingInfoSidebar } from './components/FloatingInfoSidebar';
 import { WorkspaceSidebar } from './components/WorkspaceSidebar';
 
@@ -22,12 +24,14 @@ function PlannerAppContent() {
   const [selectedDateKey, setSelectedDateKey] = useState<string>(todayKey());
   const [accountModalOpen, setAccountModalOpen] = useState(false);
   const [accountModalTab, setAccountModalTab] = useState<AccountModalTab>('signin');
+  const [portalScreen, setPortalScreen] = useState<AuthScreen>('login');
   const [sidebarExpanded, setSidebarExpanded] = useState(false);
   const [bookMode, setBookMode] = useState<'edit' | 'read'>('edit');
   const workspaceScrollRef = useRef<HTMLElement | null>(null);
 
   const {
     user,
+    authReady,
     authBusy,
     authError,
     clearAuthError,
@@ -37,6 +41,7 @@ function PlannerAppContent() {
     savingLabel,
     isOnline,
     isSignedIn,
+    isDemoMode,
     showImportBanner,
     profile,
     entries,
@@ -44,6 +49,8 @@ function PlannerAppContent() {
     habits,
     weeklyPlans,
     goals,
+    enterDemoMode,
+    exitDemoMode,
     signInWithGoogle,
     signInWithEmail,
     registerWithEmail,
@@ -134,6 +141,42 @@ function PlannerAppContent() {
     workspaceScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  if (!authReady) {
+    return (
+      <div className="min-h-dvh w-screen bg-[#F4F7FC] flex flex-col items-center justify-center p-6">
+        <div className="flex flex-col items-center gap-3 auth-card-enter">
+          <img
+            src={ART_ASSETS.stickerTea}
+            alt="Loading Mochi Bunny Planner"
+            referrerPolicy="no-referrer"
+            className="w-16 h-16 object-contain mix-blend-multiply auth-float-soft pointer-events-none"
+          />
+          <p className="font-display text-lg font-medium text-[#2A2937]">
+            Opening your planner…
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isSignedIn && !isDemoMode) {
+    return (
+      <AuthPortal
+        initialScreen={portalScreen}
+        plannerTitle={profile.plannerTitle || 'Mochi Bunny Planner'}
+        authBusy={authBusy}
+        authError={authError}
+        isOnline={isOnline}
+        onClearError={clearAuthError}
+        onSignInGoogle={signInWithGoogle}
+        onSignInEmail={signInWithEmail}
+        onRegisterEmail={registerWithEmail}
+        onSendPasswordReset={sendPasswordReset}
+        onTryDemo={enterDemoMode}
+      />
+    );
+  }
+
   return (
     <LiquidSurfaceController enabled={profile.cursorStyle !== 'off'}>
       <div className="relative isolate h-dvh w-screen overflow-hidden bg-[#FAF5F7]">
@@ -161,6 +204,47 @@ function PlannerAppContent() {
             className="absolute inset-0 overflow-y-auto overscroll-contain"
           >
             <div className="workspace-content mx-auto w-full max-w-[1440px] min-w-0 px-3 pb-24 pt-4 sm:px-5 md:pb-12 lg:px-6">
+            {isDemoMode && !isSignedIn && (
+              <div
+                role="status"
+                className="mb-5 px-4 py-3 rounded-2xl bg-gradient-to-r from-[#FBF7EE] via-[#F7F4FC] to-[#EEF5FC] border border-[#E4DDD0] shadow-[0_6px_18px_-14px_rgba(70,106,168,0.25)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5"
+              >
+                <div className="min-w-0">
+                  <p className="text-xs sm:text-sm font-medium text-[#2D2A3B] flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono-num uppercase tracking-wider bg-[#F2E9D8] text-[#6B502A] border border-[#E4D3B6]">
+                      Demo Mode
+                    </span>
+                    <span>You&apos;re exploring sample pages saved locally in this browser.</span>
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => openAccountModal('signin')}
+                    className="px-4 h-9 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-[#4E78B8] to-[#6B6EB4] hover:from-[#436BA9] hover:to-[#5F62A8] hover:-translate-y-[0.5px] active:translate-y-0 active:scale-[0.98] whitespace-nowrap transition-all"
+                  >
+                    Sign in
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openAccountModal('register')}
+                    className="px-3.5 h-9 rounded-xl text-xs font-medium bg-white border border-[#D8DCEB] text-[#2D2A3B] hover:bg-[#F3F6FC] hover:border-[#B5C4DE] active:scale-[0.98] whitespace-nowrap transition-all"
+                  >
+                    Create account
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPortalScreen('login');
+                      exitDemoMode();
+                    }}
+                    className="px-3 h-9 rounded-xl text-xs font-medium text-[#666178] hover:text-[#2D2A3B] hover:bg-white/80 active:scale-[0.98] whitespace-nowrap transition-all"
+                  >
+                    Exit demo
+                  </button>
+                </div>
+              </div>
+            )}
             {needsEmailVerification && (
               <div className="mb-5 px-5 py-3.5 rounded-2xl bg-[#FBF1E6] border border-[#E7C6A1] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
@@ -401,6 +485,7 @@ function PlannerAppContent() {
               userEmail={user?.email}
               userPhotoUrl={user?.photoURL}
               isSignedIn={isSignedIn}
+              isDemoMode={isDemoMode}
               isOnline={isOnline}
               loadingCloud={loadingCloud}
               authBusy={authBusy}
@@ -423,6 +508,7 @@ function PlannerAppContent() {
             user={user}
             profile={profile}
             isOnline={isOnline}
+            isDemoMode={isDemoMode}
             authBusy={authBusy}
             authError={authError}
             needsEmailVerification={needsEmailVerification}
@@ -437,6 +523,7 @@ function PlannerAppContent() {
             onResendVerification={resendVerificationEmail}
             onRefreshVerification={refreshVerificationStatus}
             onSignOut={signOutUser}
+            onTryDemo={enterDemoMode}
             onOpenSettings={() => setActiveView('settings')}
           />
 

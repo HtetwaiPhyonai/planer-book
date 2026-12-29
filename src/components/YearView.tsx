@@ -594,21 +594,22 @@ export function YearView({
             onTurnPrev={() => (mode === 'year' ? stepYear(-1) : stepMonth(-1))}
             onTurnNext={() => (mode === 'year' ? stepYear(1) : stepMonth(1))}
           >
-            <div className={`relative rounded-[22px] sm:rounded-[28px] bg-white overflow-hidden ${flipClass}`}>
+            <div className={`relative h-full rounded-[22px] sm:rounded-[28px] bg-white overflow-hidden ${flipClass}`}>
 
           {mode === 'year' ? (
             /* ================= 12-MONTH BOUND COTTON BOOK SPREAD (01 · JAN – 12 · DEC) ================= */
-            <div className="relative z-0 grid grid-cols-1 lg:grid-cols-2 rounded-[22px] sm:rounded-[28px]">
+            <div className="relative z-0 grid h-full grid-cols-1 lg:grid-cols-2 rounded-[22px] sm:rounded-[28px]">
               {/* LEFT BOUND COTTON PAGE: 01 · JAN – 06 · JUN */}
               <div
-                className={`p-4 sm:p-5 lg:p-6 ps-7 pe-7 book-page-face lg:pr-10 rounded-[22px] lg:rounded-r-none lg:rounded-l-[28px] flex-col justify-between bg-white ${
+                data-book-scroll="true"
+                className={`h-full book-page-scroll p-4 sm:p-5 lg:p-6 ps-6 pe-6 book-page-face lg:pr-12 rounded-[22px] lg:rounded-r-none lg:rounded-l-[28px] flex-col justify-between bg-white ${
                   mobilePage === 'left' ? 'flex' : 'hidden lg:flex'
                 }`}
               >
                 <div>
                   <div className="flex items-center justify-between pb-3 mb-4 border-b border-[#EFE7EE]">
-                    <span className="font-mono-num text-[10px] tracking-[0.14em] text-[#7D6E82]">
-                      01–06 · FIRST HALF
+                    <span className="text-[11px] font-medium text-[#7D6E82]">
+                      First half · Jan – Jun
                     </span>
                     <span className="font-display italic text-xs text-[#7D6E82]">
                       Frost, Breeze &amp; Rain
@@ -645,14 +646,15 @@ export function YearView({
 
               {/* RIGHT BOUND COTTON PAGE: 07 · JUL – 12 · DEC */}
               <div
-                className={`p-4 sm:p-5 lg:p-6 ps-7 pe-7 book-page-face lg:pl-10 rounded-[22px] lg:rounded-l-none lg:rounded-r-[28px] flex-col justify-between bg-white ${
+                data-book-scroll="true"
+                className={`h-full book-page-scroll p-4 sm:p-5 lg:p-6 ps-6 pe-6 book-page-face lg:pl-12 rounded-[22px] lg:rounded-l-none lg:rounded-r-[28px] flex-col justify-between bg-white ${
                   mobilePage === 'right' ? 'flex' : 'hidden lg:flex'
                 }`}
               >
                 <div>
                   <div className="flex items-center justify-between pb-3 mb-4 border-b border-[#EFE7EE]">
-                    <span className="font-mono-num text-[10px] tracking-[0.14em] text-[#7D6E82]">
-                      07–12 · SECOND HALF
+                    <span className="text-[11px] font-medium text-[#7D6E82]">
+                      Second half · Jul – Dec
                     </span>
                     <span className="font-display italic text-xs text-[#7D6E82]">
                       Sun, Harvest &amp; Snow
@@ -689,10 +691,11 @@ export function YearView({
             </div>
           ) : mode === 'poster' ? (
             /* ================= DYNAMIC 4:5 PAPER-CUT MINIATURE POSTER SPREAD ================= */
-            <div className="relative z-0 grid grid-cols-1 lg:grid-cols-2 items-stretch rounded-[22px] sm:rounded-[28px]">
+            <div className="relative z-0 grid h-full grid-cols-1 lg:grid-cols-2 items-stretch rounded-[22px] sm:rounded-[28px]">
               {/* LEFT BOUND PAGE: Handcrafted 3D Paper-Cut World (4:5 with live motion & parallax) */}
               <div
-                className={`p-4 sm:p-5 lg:p-6 lg:pr-10 rounded-[22px] lg:rounded-r-none lg:rounded-l-[28px] items-center justify-center ${
+                data-book-scroll="true"
+                className={`h-full book-page-scroll p-4 sm:p-5 lg:p-6 lg:pr-12 rounded-[22px] lg:rounded-r-none lg:rounded-l-[28px] items-center justify-center ${
                   mobilePage === 'left' ? 'flex' : 'hidden lg:flex'
                 }`}
                 style={{ background: activeMasthead.washGradient }}
@@ -711,7 +714,8 @@ export function YearView({
 
               {/* RIGHT BOUND PAGE: Dynamic Weather Controls, Month Selector & Miniature Notes */}
               <div
-                className={`p-5 sm:p-6 lg:p-7 lg:pl-10 rounded-[22px] lg:rounded-l-none lg:rounded-r-[28px] bg-white flex-col justify-between gap-5 ${
+                data-book-scroll="true"
+                className={`h-full book-page-scroll p-5 sm:p-6 lg:p-7 lg:pl-12 rounded-[22px] lg:rounded-l-none lg:rounded-r-[28px] bg-white flex-col justify-between gap-5 ${
                   mobilePage === 'right' ? 'flex' : 'hidden lg:flex'
                 }`}
               >
@@ -865,7 +869,10 @@ export function YearView({
             </div>
           ) : (
             /* ================= SINGLE MONTH DETAIL SPREAD ================= */
-            <div className="relative z-0 rounded-[22px] sm:rounded-[28px]">
+            <div
+              data-book-scroll="true"
+              className="relative z-0 h-full book-page-scroll rounded-[22px] sm:rounded-[28px]"
+            >
               <div
                 className="relative overflow-hidden px-6 sm:px-9 pt-8 pb-6 rounded-t-[28px] border-b border-[#EFE7EE] flex flex-col sm:flex-row sm:items-center justify-between gap-6"
                 style={{ background: activeMasthead.mastheadGradient }}

@@ -45,7 +45,7 @@ export function Interactive3DBook({
   prevLabel,
   nextLabel,
   folioLabel,
-  plannerTitle = 'Mochi Bunny',
+  plannerTitle = 'Mochi Bunny Planner',
   ownerName = 'Friend',
   coverYear = new Date().getFullYear(),
   motto,
@@ -918,7 +918,7 @@ export function Interactive3DBook({
               data-book-hand="grab"
               onClick={() => triggerClickRoll('prev')}
               aria-label={`Roll to ${prevLabel}`}
-              className="inline-flex size-10 items-center justify-center gap-1 rounded-full border border-[#E5DAE2] bg-white font-medium text-[#2D2430] transition-colors hover:bg-[#F7F1F5] sm:w-auto sm:px-3.5"
+              className="inline-flex size-10 items-center justify-center gap-1 rounded-full border border-[#E5DAE2] bg-white font-medium text-[#2D2430] transition-all hover:bg-[#F7F1F5] hover:border-[#CFB8C8] hover:-translate-y-[0.5px] active:translate-y-0 active:scale-[0.98] sm:w-auto sm:px-3.5"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Roll to {prevLabel}</span>
@@ -927,7 +927,7 @@ export function Interactive3DBook({
             <button
               type="button"
               onClick={() => setIsClosed(true)}
-              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#E5DAE2] bg-white px-3 text-[11px] font-medium text-[#2D2430] transition-colors hover:bg-[#F7F1F5] whitespace-nowrap"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#E5DAE2] bg-white px-3.5 text-[11px] font-medium text-[#2D2430] transition-all hover:bg-[#F7F1F5] hover:border-[#CFB8C8] hover:-translate-y-[0.5px] active:translate-y-0 active:scale-[0.98] whitespace-nowrap"
             >
               <Book className="w-3.5 h-3.5" style={{ color: accentColor }} />
               <span className="hidden sm:inline">Close book</span>
@@ -938,7 +938,7 @@ export function Interactive3DBook({
               type="button"
               onClick={() => setTilt3D((t) => !t)}
               aria-pressed={tilt3D}
-              className="hidden lg:inline-flex h-10 items-center gap-1.5 rounded-full border px-3 text-[11px] font-medium transition-colors whitespace-nowrap"
+              className="hidden lg:inline-flex h-10 items-center gap-1.5 rounded-full border px-3.5 text-[11px] font-medium transition-all hover:-translate-y-[0.5px] active:translate-y-0 active:scale-[0.98] whitespace-nowrap"
               style={
                 tilt3D
                   ? { backgroundColor: '#FAF5F7', borderColor: accentColor, color: '#2D2430' }
@@ -954,7 +954,7 @@ export function Interactive3DBook({
               data-book-hand="grab"
               onClick={() => triggerClickRoll('next')}
               aria-label={`Roll to ${nextLabel}`}
-              className="inline-flex size-10 items-center justify-center gap-1 rounded-full border border-[#E5DAE2] bg-white font-medium text-[#2D2430] transition-colors hover:bg-[#F7F1F5] sm:w-auto sm:px-3.5"
+              className="inline-flex size-10 items-center justify-center gap-1 rounded-full border border-[#E5DAE2] bg-white font-medium text-[#2D2430] transition-all hover:bg-[#F7F1F5] hover:border-[#CFB8C8] hover:-translate-y-[0.5px] active:translate-y-0 active:scale-[0.98] sm:w-auto sm:px-3.5"
             >
               <span className="hidden sm:inline">Roll to {nextLabel}</span>
               <ChevronRight className="w-3.5 h-3.5" />

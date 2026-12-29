@@ -20,6 +20,7 @@ import {
   SCHEMA_LIMITS,
   UserProfile,
 } from '../types/planner';
+import { AmbientSoundPlayer } from './AmbientSoundPlayer';
 import {
   formatPersonalSummaryCard,
   getAgeFromDob,
@@ -183,7 +184,7 @@ export function BookSettingsView({
   };
 
   const inputClass =
-    'w-full h-10 px-3 rounded-xl bg-[#FAF5F7] border border-[#E5DAE2] text-sm text-[#2D2430] placeholder:text-[#98899C] focus:outline-none focus:border-[#C94C74]';
+    'w-full h-10 px-3 rounded-xl bg-[#FAF5F7] border border-[#E5DAE2] text-sm text-[#2D2430] placeholder:text-[#98899C] hover:border-[#CFBCCD] focus:outline-none focus:border-[#C94C74] focus:bg-white focus:ring-2 focus:ring-[#FAEBF0] transition-all';
 
   return (
     <section aria-label="Book cover, personal profile and settings" className="w-full animate-page-in">
@@ -248,12 +249,12 @@ export function BookSettingsView({
                   maxLength={SCHEMA_LIMITS.PLANNER_TITLE_MAX}
                   onChange={(e) => setDraftTitle(e.target.value)}
                   onBlur={() => onUpdatePrefs({ plannerTitle: draftTitle })}
-                  className="flex-1 min-w-0 h-11 px-3.5 rounded-xl bg-[#FAF5F7] border border-[#E5DAE2] text-sm text-[#2D2430] focus:outline-none focus:border-[#C94C74]"
+                  className="flex-1 min-w-0 h-11 px-3.5 rounded-xl bg-[#FAF5F7] border border-[#E5DAE2] text-sm text-[#2D2430] hover:border-[#CFBCCD] focus:outline-none focus:border-[#C94C74] focus:bg-white focus:ring-2 focus:ring-[#FAEBF0] transition-all"
                 />
                 <button
                   type="button"
                   onClick={() => onUpdatePrefs({ plannerTitle: draftTitle })}
-                  className="px-4 h-11 rounded-xl text-sm font-medium text-white shrink-0"
+                  className="px-4 h-11 rounded-xl text-sm font-medium text-white shrink-0 hover:opacity-92 hover:-translate-y-[0.5px] active:translate-y-0 active:scale-[0.98] transition-all"
                   style={{ backgroundColor: accentColor }}
                 >
                   Save
@@ -366,6 +367,19 @@ export function BookSettingsView({
               </div>
             )}
           </div>
+        </div>
+
+        {/* Cozy Ambient Background Sound Player */}
+        <div className="pt-8 border-t border-[#EFE7EE] space-y-4">
+          <div>
+            <h2 className="font-display text-2xl font-medium text-[#2D2430]">
+              Cozy ambient background sounds
+            </h2>
+            <p className="text-xs text-[#5E564E] mt-1">
+              Play gentle rain, warm fireplace crackle, cafe murmur, or soft lo-fi study chords while journaling or planning.
+            </p>
+          </div>
+          <AmbientSoundPlayer accentColor={accentColor} softColor={softColor} />
         </div>
 
         {/* Personal Almanac, Health & Emergency Info */}
@@ -588,7 +602,7 @@ export function BookSettingsView({
               maxLength={SCHEMA_LIMITS.BIO_MAX}
               onChange={(e) => setBio(e.target.value)}
               placeholder="A few favorite things, intentions for this year, or a short return note..."
-              className="w-full p-3 rounded-xl bg-[#FAF5F7] border border-[#E5DAE2] text-sm text-[#2D2430] placeholder:text-[#98899C] focus:outline-none focus:border-[#C94C74] resize-none"
+              className="w-full p-3 rounded-xl bg-[#FAF5F7] border border-[#E5DAE2] text-sm text-[#2D2430] placeholder:text-[#98899C] hover:border-[#CFBCCD] focus:outline-none focus:border-[#C94C74] focus:bg-white focus:ring-2 focus:ring-[#FAEBF0] transition-all resize-none"
             />
           </div>
         </div>

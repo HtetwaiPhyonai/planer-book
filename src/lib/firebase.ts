@@ -3,6 +3,7 @@ import { getAuth, GoogleAuthProvider } from 'firebase/auth';
 import {
   doc,
   Firestore,
+  getDoc,
   getDocFromServer,
   getFirestore,
   initializeFirestore,
@@ -92,12 +93,11 @@ export async function testConnection(): Promise<void> {
   if (connectionTested) return;
   connectionTested = true;
   try {
-    await getDocFromServer(doc(db, 'test', 'connection'));
-  } catch (error) {
-    if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.error('Offline mode active or check Firebase configuration.');
-    }
+    await getDoc(doc(db, 'test', 'connection'));
+  } catch {
+    // Non-blocking connection check
   }
 }
 
 void testConnection();
+
